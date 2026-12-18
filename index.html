@@ -31,7 +31,10 @@
             appId: "e623da00-95f2-4f88-b536-3391227461ae",
             serviceWorkerPath: "album/OneSignalSDKWorker.js",
             serviceWorkerParam: { scope: "/album/" },
-            welcomeNotification: {title: "New notification", message: "¡Listo! ¿Quieres descubrir la primera pista?"},
+            welcomeNotification: {
+              title: "New notification",
+              message: "¡Listo! ¿Quieres descubrir la primera pista?",
+            },
           });
           if (typeof window.__onOneSignalReady === "function") {
             window.__onOneSignalReady(OneSignal);
@@ -51,8 +54,10 @@
         --muted: #76645a;
         --accent: #c06b4e;
         --accent-dark: #a6563b;
+        --accent-soft: #f5e6df;
         --gold: #c8a054;
         --gold-soft: #f5ebd5;
+        --heart: #c85249;
         --border: #e5d8c8;
         --error: #a53c32;
         --error-bg: #fceeed;
@@ -84,56 +89,75 @@
       body {
         background-image: radial-gradient(
             circle at 12% 8%,
-            rgba(200, 160, 84, 0.1) 0,
-            transparent 40%
+            rgba(200, 160, 84, 0.12) 0,
+            transparent 42%
           ),
           radial-gradient(
-            circle at 88% 92%,
-            rgba(192, 107, 78, 0.08) 0,
-            transparent 45%
+            circle at 88% 45%,
+            rgba(192, 107, 78, 0.07) 0,
+            transparent 44%
+          ),
+          radial-gradient(
+            circle at 20% 88%,
+            rgba(200, 160, 84, 0.09) 0,
+            transparent 46%
           );
+      }
+
+      body.sheet-open,
+      body.lightbox-open {
+        overflow: hidden;
       }
 
       .app-shell {
         max-width: 560px;
         margin: 0 auto;
-        padding: calc(18px + env(safe-area-inset-top)) 16px
-          calc(42px + env(safe-area-inset-bottom));
+        padding: calc(14px + env(safe-area-inset-top)) 16px
+          calc(96px + env(safe-area-inset-bottom));
       }
 
       .hidden {
         display: none !important;
       }
 
-      /* ---------- Header ---------- */
+      /* ---------- Header minimalista ---------- */
       .header {
         display: flex;
-        align-items: flex-start;
+        align-items: center;
         justify-content: space-between;
         gap: 12px;
-        margin-bottom: 18px;
+        margin-bottom: 12px;
+      }
+
+      .brand-group {
+        min-width: 0;
       }
 
       .brand-title {
         font-family: var(--serif);
-        font-size: 1.72rem;
+        font-size: 1.55rem;
         line-height: 1.15;
         margin: 0;
         letter-spacing: -0.01em;
         color: var(--ink);
       }
 
-      .brand-sub {
-        margin: 4px 0 0;
-        color: var(--muted);
-        font-size: 0.9rem;
+      .summary-pill {
+        display: inline-block;
+        margin-top: 4px;
+        font-size: 0.78rem;
+        color: #7c5c1d;
+        background: var(--gold-soft);
+        border: 1px solid #e7d4ab;
+        padding: 2px 9px;
+        border-radius: 999px;
+        font-weight: 600;
       }
 
       .header-actions {
         display: flex;
         gap: 8px;
         flex-shrink: 0;
-        padding-top: 2px;
       }
 
       .icon-btn {
@@ -141,23 +165,41 @@
         background: var(--paper);
         color: var(--ink);
         border-radius: 999px;
+        width: 38px;
         height: 38px;
-        padding: 0 12px;
-        font-size: 0.85rem;
-        font-weight: 500;
+        padding: 0;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 6px;
         cursor: pointer;
         box-shadow: 0 2px 6px rgba(74, 49, 34, 0.05);
       }
 
-      .icon-btn:active {
-        transform: scale(0.97);
+      .icon-btn svg {
+        width: 18px;
+        height: 18px;
       }
 
-      /* ---------- Cards ---------- */
+      .icon-btn:active {
+        transform: scale(0.95);
+      }
+
+      .icon-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .icon-btn.spinning svg {
+        animation: spin 0.8s linear infinite;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* ---------- Cards & Formularios ---------- */
       .card {
         background: var(--paper);
         border: 1px solid var(--border);
@@ -256,12 +298,6 @@
         border: 1px solid #e7d4ab;
       }
 
-      .btn-ghost {
-        background: transparent;
-        color: var(--muted);
-        border: 1px solid var(--border);
-      }
-
       .feedback {
         margin-top: 12px;
         padding: 10px 12px;
@@ -277,67 +313,672 @@
         border: 1px solid #f0cbc8;
       }
 
-      .feedback.ok {
-        background: var(--ok-bg);
-        color: var(--ok);
-        border: 1px solid #c5dece;
-      }
-
-      /* ---------- Stats / Push Banners ---------- */
-      .summary-strip {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        padding: 13px 16px;
-        background: var(--paper-alt);
-        border: 1px solid var(--border);
-        border-radius: 14px;
-        margin-bottom: 14px;
-        font-size: 0.9rem;
-      }
-
-      .summary-strip strong {
-        color: var(--ink);
-      }
-
+      /* ---------- Banners Push ---------- */
       .banner {
         border-radius: 14px;
-        padding: 14px 16px;
-        margin-bottom: 14px;
+        padding: 12px 14px;
+        margin-bottom: 12px;
         border: 1px solid #e6d1a5;
         background: #fbf4e4;
         color: #5b441a;
-        font-size: 0.9rem;
-        line-height: 1.42;
+        font-size: 0.86rem;
+        line-height: 1.4;
       }
 
       .banner-row {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 12px;
+        gap: 10px;
         flex-wrap: wrap;
       }
 
       .banner p {
         margin: 0;
-        flex: 1 1 200px;
+        flex: 1 1 180px;
       }
 
       .banner.ok-banner {
         background: var(--ok-bg);
         border-color: #c5dece;
         color: var(--ok);
+        padding: 9px 14px;
+        font-size: 0.82rem;
       }
 
-      /* ---------- Pista Cards ---------- */
-      .pista-top {
+      /* ---------- Vista del Camino (SVG serpenteante) ---------- */
+      .trail-canvas {
+        position: relative;
+        width: 100%;
+        max-width: 390px;
+        margin: 4px auto 0;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      .trail-svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+        pointer-events: none;
+        z-index: 1;
+      }
+
+      .trail-nodes {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        z-index: 2;
+      }
+
+      .trail-node {
+        position: absolute;
+        transform: translate(-50%, 0);
+        background: transparent;
+        border: 0;
+        padding: 0;
+        margin: 0;
+        width: 146px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        cursor: pointer;
+        color: inherit;
+        font-family: inherit;
+      }
+
+      .node-disc-wrap {
+        position: relative;
+        width: 78px;
+        height: 78px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .node-seal {
+        position: relative;
+        width: 68px;
+        height: 68px;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle at 32% 28%,
+          #d17d5f 0%,
+          var(--accent) 55%,
+          var(--accent-dark) 100%
+        );
+        color: #fffaf2;
+        border: 3px solid #fffdf9;
+        box-shadow: 0 8px 20px rgba(166, 86, 59, 0.34),
+          inset 0 0 0 2px rgba(255, 240, 215, 0.28);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--serif);
+        font-size: 1.55rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        transition: transform 0.16s ease;
+      }
+
+      .trail-node:active .node-seal,
+      .trail-node:active .node-medallion {
+        transform: scale(0.93);
+      }
+
+      .trail-node.is-pending::before {
+        content: "";
+        position: absolute;
+        top: 5px;
+        left: 50%;
+        width: 68px;
+        height: 68px;
+        transform: translateX(-50%);
+        border-radius: 50%;
+        border: 2px solid rgba(192, 107, 78, 0.45);
+        pointer-events: none;
+        animation: sealPulse 2.8s ease-out infinite;
+      }
+
+      @keyframes sealPulse {
+        0% {
+          transform: translateX(-50%) scale(1);
+          opacity: 0.7;
+        }
+        75% {
+          transform: translateX(-50%) scale(1.32);
+          opacity: 0;
+        }
+        100% {
+          transform: translateX(-50%) scale(1.32);
+          opacity: 0;
+        }
+      }
+
+      .node-medallion {
+        position: relative;
+        width: 76px;
+        height: 76px;
+        border-radius: 50%;
+        padding: 4px;
+        background: linear-gradient(145deg, #e5c983, var(--gold) 55%, #a77e35);
+        box-shadow: 0 9px 22px rgba(138, 101, 34, 0.28);
+        transition: transform 0.16s ease;
+      }
+
+      .trail-node.just-unlocked .node-medallion {
+        animation: nodeUnlockGlow 1.1s ease-out;
+      }
+
+      @keyframes nodeUnlockGlow {
+        0% {
+          transform: scale(0.84);
+          box-shadow: 0 0 0 0 rgba(200, 160, 84, 0.65);
+        }
+        50% {
+          transform: scale(1.08);
+          box-shadow: 0 0 0 14px rgba(200, 160, 84, 0);
+        }
+        100% {
+          transform: scale(1);
+          box-shadow: 0 9px 22px rgba(138, 101, 34, 0.28);
+        }
+      }
+
+      .node-photo-ring {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        background: var(--paper);
+        border: 2px solid var(--paper);
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--gold);
+        font-size: 1.4rem;
+      }
+
+      .node-photo-ring img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .node-number-badge {
+        position: absolute;
+        bottom: -2px;
+        right: -2px;
+        min-width: 24px;
+        height: 24px;
+        padding: 0 6px;
+        border-radius: 999px;
+        background: var(--paper);
+        color: #7c5c1d;
+        border: 2px solid var(--gold);
+        font-size: 0.75rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 2px 6px rgba(74, 49, 34, 0.16);
+      }
+
+      .node-caption {
+        margin-top: 6px;
+        max-width: 142px;
+        padding: 3px 9px;
+        border-radius: 999px;
+        background: rgba(255, 253, 249, 0.92);
+        border: 1px solid var(--border);
+        box-shadow: 0 3px 10px rgba(74, 49, 34, 0.06);
+        font-family: var(--serif);
+        font-size: 0.8rem;
+        line-height: 1.25;
+        color: var(--ink);
+        text-align: center;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      /* ---------- Vista Álbum, chips y barra de acciones ---------- */
+      .album-chips {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        margin: 2px -16px 12px;
+        padding: 2px 16px 4px;
+      }
+
+      .album-chips::-webkit-scrollbar {
+        display: none;
+      }
+
+      .chip-btn {
+        flex: 0 0 auto;
+        border: 1px solid var(--border);
+        background: var(--paper);
+        color: var(--ink);
+        border-radius: 999px;
+        padding: 7px 13px;
+        font-size: 0.84rem;
+        font-weight: 600;
+        font-family: var(--sans);
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        cursor: pointer;
+        box-shadow: 0 2px 6px rgba(74, 49, 34, 0.04);
+        transition: background 0.15s ease, border-color 0.15s ease,
+          color 0.15s ease, transform 0.12s ease;
+        white-space: nowrap;
+      }
+
+      .chip-btn svg {
+        width: 14px;
+        height: 14px;
+        flex-shrink: 0;
+      }
+
+      .chip-btn:active {
+        transform: scale(0.95);
+      }
+
+      .chip-btn.active {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fffdf9;
+      }
+
+      .chip-btn.is-fav-chip:not(.active) svg {
+        color: var(--heart);
+      }
+
+      .chip-count {
+        font-size: 0.74rem;
+        font-weight: 700;
+        padding: 1px 6px;
+        border-radius: 999px;
+        background: var(--paper-alt);
+        color: var(--muted);
+      }
+
+      .chip-btn.active .chip-count {
+        background: rgba(255, 253, 249, 0.24);
+        color: #fffdf9;
+      }
+
+      .album-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0 0 14px;
+      }
+
+      .album-action-btn {
+        flex: 1 1 0;
+        min-height: 40px;
+        border: 1px solid #e7d4ab;
+        background: var(--paper);
+        color: #6b4e18;
+        border-radius: 12px;
+        padding: 8px 12px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        font-family: var(--sans);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        cursor: pointer;
+        box-shadow: 0 2px 8px rgba(74, 49, 34, 0.05);
+        transition: background 0.15s ease, transform 0.12s ease;
+      }
+
+      .album-action-btn.is-primary {
+        background: var(--gold-soft);
+      }
+
+      .album-action-btn svg {
+        width: 16px;
+        height: 16px;
+        color: var(--accent-dark);
+        flex-shrink: 0;
+      }
+
+      .album-action-btn:active {
+        transform: scale(0.97);
+      }
+
+      .album-section {
+        margin-bottom: 22px;
+      }
+
+      .album-cat-header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 10px;
+        margin: 0 0 9px;
+        padding: 0 2px;
+      }
+
+      .album-cat-title-wrap {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+      }
+
+      .album-cat-badge {
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 24px;
+        height: 24px;
+        padding: 0 7px;
+        border-radius: 999px;
+        background: var(--gold-soft);
+        border: 1px solid #e7d4ab;
+        color: #7c5c1d;
+        font-size: 0.74rem;
+        font-weight: 700;
+      }
+
+      .album-cat-title {
+        font-family: var(--serif);
+        font-size: 1.16rem;
+        line-height: 1.25;
+        margin: 0;
+        color: var(--ink);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .album-cat-count {
+        flex-shrink: 0;
+        font-size: 0.78rem;
+        color: var(--muted);
+      }
+
+      .album-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+      }
+
+      .album-grid.detail-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+      }
+
+      .album-grid.detail-grid.single {
+        grid-template-columns: 1fr;
+      }
+
+      /* ---------- Tiles de foto y botón de favorita ---------- */
+      .photo-tile {
+        position: relative;
+        border-radius: 10px;
+        overflow: hidden;
+        background: var(--paper-alt);
+        border: 1px solid var(--border);
+        aspect-ratio: 1 / 1;
+      }
+
+      .gallery .photo-tile,
+      .album-grid.detail-grid .photo-tile {
+        border-radius: 12px;
+        aspect-ratio: 4 / 3;
+      }
+
+      .photo-slot {
+        width: 100%;
+        height: 100%;
+        border: 0;
+        background: transparent;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        padding: 0;
+        color: inherit;
+        font-family: inherit;
+      }
+
+      .photo-slot img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .photo-status {
+        font-size: 0.74rem;
+        color: var(--muted);
+        text-align: center;
+        padding: 8px;
+        line-height: 1.3;
+      }
+
+      .photo-slot[data-error="1"] .photo-status {
+        color: var(--accent-dark);
+        font-weight: 600;
+      }
+
+      .fav-btn {
+        position: absolute;
+        top: 6px;
+        right: 6px;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        border: 1px solid rgba(255, 253, 249, 0.7);
+        background: rgba(34, 24, 19, 0.36);
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        color: #fffdf9;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        cursor: pointer;
+        z-index: 3;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.16s ease, background 0.15s ease,
+          border-color 0.15s ease, transform 0.12s ease;
+      }
+
+      .photo-tile.has-img .fav-btn {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .fav-btn svg {
+        width: 16px;
+        height: 16px;
+        fill: transparent;
+        stroke: #fffdf9;
+        stroke-width: 2;
+        transition: fill 0.15s ease, stroke 0.15s ease;
+      }
+
+      .fav-btn.is-fav {
+        background: rgba(255, 253, 249, 0.92);
+        border-color: rgba(200, 82, 73, 0.35);
+      }
+
+      .fav-btn.is-fav svg {
+        fill: var(--heart);
+        stroke: var(--heart);
+      }
+
+      .fav-btn:active {
+        transform: scale(0.88);
+      }
+
+      .fav-btn.just-popped,
+      .lb-icon-btn.just-popped {
+        animation: heartPop 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      @keyframes heartPop {
+        0% {
+          transform: scale(1);
+        }
+        45% {
+          transform: scale(1.26);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+
+      /* ---------- Estados vacíos y carga ---------- */
+      .empty-state {
+        text-align: center;
+        padding: 36px 20px;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+
+      .empty-state h2 {
+        font-family: var(--serif);
+        color: var(--ink);
+        margin: 0 0 8px;
+        font-size: 1.28rem;
+      }
+
+      .empty-icon {
+        width: 48px;
+        height: 48px;
+        margin: 0 auto 12px;
+        border-radius: 50%;
+        background: var(--paper-alt);
+        border: 1px solid var(--border);
+        color: var(--accent);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .empty-icon svg {
+        width: 22px;
+        height: 22px;
+      }
+
+      .loading-row {
+        text-align: center;
+        color: var(--muted);
+        padding: 28px 16px;
+        font-size: 0.94rem;
+      }
+
+      /* ---------- Bottom sheet animado (3/4 de pantalla) ---------- */
+      .sheet-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(42, 30, 23, 0);
+        backdrop-filter: blur(0px);
+        -webkit-backdrop-filter: blur(0px);
+        z-index: 500;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        transition: background 0.28s ease, backdrop-filter 0.28s ease,
+          -webkit-backdrop-filter 0.28s ease;
+      }
+
+      .sheet-backdrop.is-open {
+        background: rgba(42, 30, 23, 0.48);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+      }
+
+      .sheet-panel {
+        position: relative;
+        width: 100%;
+        max-width: 560px;
+        height: 75dvh;
+        max-height: calc(100dvh - env(safe-area-inset-top) - 12px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+        background: var(--paper);
+        border-radius: 26px 26px 0 0;
+        border: 1px solid var(--border);
+        border-bottom: 0;
+        padding: 0 20px calc(28px + env(safe-area-inset-bottom));
+        box-shadow: 0 -14px 42px rgba(42, 30, 23, 0.2);
+        transform: translateY(100%);
+        transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+        will-change: transform;
+      }
+
+      .sheet-backdrop.is-open .sheet-panel {
+        transform: translateY(0);
+      }
+
+      .sheet-panel.is-dragging {
+        transition: none !important;
+      }
+
+      .sheet-grab-area {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background: var(--paper);
+        margin: 0 -20px 6px;
+        padding: 10px 20px 10px;
+        border-radius: 26px 26px 0 0;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      .sheet-handle {
+        width: 42px;
+        height: 4px;
+        border-radius: 999px;
+        background: #d8cab8;
+        margin: 0 auto 12px;
+      }
+
+      .sheet-top {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 8px;
-        margin-bottom: 10px;
+        gap: 10px;
+      }
+
+      .sheet-close {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        border: 1px solid var(--border);
+        background: var(--paper-alt);
+        color: var(--ink);
+        font-size: 1rem;
+        line-height: 1;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .sheet-close:active {
+        transform: scale(0.92);
       }
 
       .badge {
@@ -353,7 +994,7 @@
       }
 
       .badge-pending {
-        background: #f5e6df;
+        background: var(--accent-soft);
         color: var(--accent-dark);
       }
 
@@ -367,161 +1008,466 @@
         color: var(--muted);
       }
 
-      .category-title {
-        font-family: var(--serif);
-        font-size: 1.38rem;
-        line-height: 1.25;
-        margin: 4px 0 8px;
-        color: var(--ink);
+      .clue-sheet-card {
+        background: #fbf5ec;
+        border: 1px solid #e9dccb;
+        border-radius: 16px;
+        padding: 16px 16px 14px;
+        margin: 4px 0 18px;
       }
 
       .clue-text {
         font-family: var(--serif);
-        font-size: 1.04rem;
-        line-height: 1.55;
+        font-size: 1.08rem;
+        line-height: 1.56;
         color: #3d302a;
-        margin: 0 0 14px;
+        margin: 0;
         white-space: pre-line;
+      }
+
+      .code-section-label {
+        font-size: 0.82rem;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        color: var(--muted);
+        text-align: center;
+        margin: 0 0 10px;
+      }
+
+      .code-boxes {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+        max-width: 288px;
+        margin: 0 auto 14px;
+      }
+
+      .code-digit {
+        width: 100%;
+        height: 62px;
+        border: 1.5px solid var(--border);
+        border-radius: 14px;
+        background: #fff;
+        color: var(--ink);
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 1.6rem;
+        font-weight: 700;
+        text-align: center;
+        outline: none;
+        padding: 0;
+        box-shadow: inset 0 1px 2px rgba(74, 49, 34, 0.04);
+        transition: border-color 0.15s ease, box-shadow 0.15s ease,
+          background 0.15s ease, transform 0.12s ease;
+      }
+
+      .code-digit:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(192, 107, 78, 0.18);
+        transform: translateY(-1px);
+      }
+
+      .code-digit.is-filled {
+        background: #fff9f2;
+        border-color: #d6a488;
+      }
+
+      .code-digit:disabled {
+        opacity: 0.6;
+      }
+
+      .code-boxes.shake {
+        animation: codeShake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+      }
+
+      @keyframes codeShake {
+        10%,
+        90% {
+          transform: translateX(-2px);
+        }
+        20%,
+        80% {
+          transform: translateX(4px);
+        }
+        30%,
+        50%,
+        70% {
+          transform: translateX(-7px);
+        }
+        40%,
+        60% {
+          transform: translateX(7px);
+        }
+      }
+
+      .unlock-celebration {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 11px 14px;
+        margin: 4px 0 14px;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #fbf1d8, #f4e1b8);
+        border: 1px solid #e1c37e;
+        color: #6b4e18;
+        font-size: 0.9rem;
+        font-weight: 600;
+        animation: celebratePop 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+
+      .unlock-celebration-star {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: var(--gold);
+        color: #fffdf9;
+        font-size: 1rem;
+        flex-shrink: 0;
+        box-shadow: 0 3px 10px rgba(167, 126, 53, 0.35);
+      }
+
+      @keyframes celebratePop {
+        0% {
+          opacity: 0;
+          transform: scale(0.92) translateY(8px);
+        }
+        100% {
+          opacity: 1;
+          transform: scale(1) translateY(0);
+        }
+      }
+
+      .reveal-stagger {
+        animation: revealUp 0.44s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+
+      .reveal-stagger.delay-1 {
+        animation-delay: 0.08s;
+      }
+
+      .reveal-stagger.delay-2 {
+        animation-delay: 0.16s;
+      }
+
+      @keyframes revealUp {
+        0% {
+          opacity: 0;
+          transform: translateY(12px);
+        }
+        100% {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .category-title {
+        font-family: var(--serif);
+        font-size: 1.48rem;
+        line-height: 1.24;
+        margin: 2px 0 10px;
+        color: var(--ink);
       }
 
       .bonus-box {
         background: var(--paper-alt);
         border-left: 3px solid var(--gold);
-        padding: 11px 14px;
-        border-radius: 0 10px 10px 0;
-        font-size: 0.92rem;
-        line-height: 1.48;
+        padding: 12px 14px;
+        border-radius: 0 12px 12px 0;
+        font-size: 0.94rem;
+        line-height: 1.5;
         color: #46372f;
-        margin: 0 0 14px;
+        margin: 0 0 12px;
         white-space: pre-line;
       }
 
-      .unlock-form {
+      .clue-recap {
+        margin: 0 0 14px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: #fbf6ef;
+        overflow: hidden;
+      }
+
+      .clue-recap summary {
+        list-style: none;
+        padding: 9px 12px;
+        font-size: 0.84rem;
+        font-weight: 600;
+        color: var(--muted);
+        cursor: pointer;
         display: flex;
-        gap: 10px;
-        align-items: stretch;
-        margin-top: 8px;
+        align-items: center;
+        justify-content: space-between;
       }
 
-      .code-input {
-        flex: 0 0 132px;
-        text-align: center;
-        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-        font-size: 1.25rem;
-        letter-spacing: 0.28em;
-        padding-left: 0.48em;
+      .clue-recap summary::-webkit-details-marker {
+        display: none;
       }
 
-      .unlock-form .btn {
-        flex: 1;
+      .clue-recap summary::after {
+        content: "+";
+        font-size: 1rem;
+        color: var(--accent);
+        font-weight: 500;
       }
 
-      /* ---------- Photo Gallery ---------- */
+      .clue-recap[open] summary::after {
+        content: "−";
+      }
+
+      .clue-recap p {
+        margin: 0;
+        padding: 0 12px 11px;
+        font-family: var(--serif);
+        font-size: 0.93rem;
+        line-height: 1.5;
+        color: #5b4b43;
+        white-space: pre-line;
+      }
+
       .gallery {
         display: grid;
         grid-template-columns: repeat(2, 1fr);
         gap: 10px;
-        margin-top: 10px;
+        margin-top: 6px;
       }
 
       .gallery.single {
         grid-template-columns: 1fr;
       }
 
-      .photo-slot {
-        position: relative;
-        border-radius: 12px;
+      /* ---------- Capa de confeti ligero ---------- */
+      .confetti-layer {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
         overflow: hidden;
-        background: var(--paper-alt);
-        border: 1px solid var(--border);
-        aspect-ratio: 4 / 3;
+        z-index: 600;
+      }
+
+      .confetti-piece {
+        position: absolute;
+        left: 50%;
+        top: 38%;
+        width: 9px;
+        height: 12px;
+        border-radius: 2px;
+        opacity: 0;
+        transform: translate3d(0, 0, 0);
+        animation: confettiBurst var(--dur, 1.35s)
+          cubic-bezier(0.16, 0.84, 0.36, 1) var(--delay, 0s) forwards;
+        will-change: transform, opacity;
+      }
+
+      .confetti-piece.is-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+      }
+
+      @keyframes confettiBurst {
+        0% {
+          opacity: 1;
+          transform: translate3d(0, 0, 0) rotate(0deg) scale(0.75);
+        }
+        20% {
+          opacity: 1;
+        }
+        100% {
+          opacity: 0;
+          transform: translate3d(var(--dx, 0px), var(--dy, 180px), 0)
+            rotate(var(--rot, 420deg)) scale(1);
+        }
+      }
+
+      /* ---------- Barra inferior fija (solo iconos) ---------- */
+      .bottom-nav {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 100;
+        background: rgba(255, 253, 249, 0.9);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border-top: 1px solid var(--border);
+        padding: 8px 24px calc(8px + env(safe-area-inset-bottom));
         display: flex;
         align-items: center;
         justify-content: center;
+        gap: 36px;
+        box-shadow: 0 -4px 20px rgba(74, 49, 34, 0.06);
+      }
+
+      .nav-icon-btn {
+        width: 68px;
+        height: 46px;
+        border-radius: 999px;
+        border: 0;
+        background: transparent;
+        color: #8f7d72;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
         cursor: pointer;
-        padding: 0;
+        transition: background 0.16s ease, color 0.16s ease,
+          transform 0.12s ease;
       }
 
-      .photo-slot img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        display: block;
+      .nav-icon-btn svg {
+        width: 26px;
+        height: 26px;
       }
 
-      .photo-status {
-        font-size: 0.8rem;
-        color: var(--muted);
-        text-align: center;
-        padding: 10px;
+      .nav-icon-btn.active {
+        background: var(--accent-soft);
+        color: var(--accent-dark);
       }
 
-      .empty-state {
-        text-align: center;
-        padding: 36px 20px;
-        color: var(--muted);
-        line-height: 1.5;
+      .nav-icon-btn:active {
+        transform: scale(0.94);
       }
 
-      .empty-state h2 {
-        font-family: var(--serif);
-        color: var(--ink);
-        margin: 0 0 8px;
-        font-size: 1.28rem;
-      }
-
-      .loading-row {
-        text-align: center;
-        color: var(--muted);
-        padding: 28px 16px;
-        font-size: 0.94rem;
-      }
-
-      .footer-note {
-        text-align: center;
-        color: var(--muted);
-        font-size: 0.78rem;
-        margin-top: 26px;
-      }
-
-      /* ---------- Lightbox ---------- */
+      /* ---------- Lightbox mejorado (Etapa 4) ---------- */
       .lightbox {
         position: fixed;
         inset: 0;
-        background: rgba(25, 19, 16, 0.94);
+        background: rgba(25, 19, 16, 0.95);
         z-index: 999;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
-        padding: calc(14px + env(safe-area-inset-top)) 14px
-          calc(18px + env(safe-area-inset-bottom));
+        padding: calc(10px + env(safe-area-inset-top)) 14px
+          calc(16px + env(safe-area-inset-bottom));
+        transition: background 0.18s ease;
+      }
+
+      .lb-progress {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: rgba(255, 255, 255, 0.14);
+        overflow: hidden;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s ease;
+        z-index: 2;
+      }
+
+      .lb-progress.is-active {
+        opacity: 1;
+      }
+
+      .lb-progress-fill {
+        width: 100%;
+        height: 100%;
+        background: var(--gold);
+        transform-origin: left center;
+        transform: scaleX(0);
       }
 
       .lb-bar {
         display: flex;
         align-items: center;
         justify-content: space-between;
+        gap: 10px;
         color: #f4ebe1;
-        font-size: 0.9rem;
+        padding-top: 2px;
+        z-index: 2;
       }
 
-      .lb-close {
-        border: 1px solid rgba(255, 255, 255, 0.25);
+      .lb-meta {
+        min-width: 0;
+        flex: 1;
+      }
+
+      .lb-title {
+        font-family: var(--serif);
+        font-size: 1rem;
+        line-height: 1.25;
+        color: #fffaf2;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .lb-sub {
+        font-size: 0.78rem;
+        color: rgba(244, 235, 225, 0.74);
+        margin-top: 1px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .lb-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+
+      .lb-icon-btn {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        border: 1px solid rgba(255, 255, 255, 0.22);
         background: rgba(255, 255, 255, 0.12);
-        color: #fff;
-        border-radius: 999px;
-        padding: 8px 14px;
-        font-size: 0.9rem;
+        color: #fffdf9;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
         cursor: pointer;
+        transition: background 0.15s ease, border-color 0.15s ease,
+          color 0.15s ease, transform 0.12s ease;
+      }
+
+      .lb-icon-btn svg {
+        width: 18px;
+        height: 18px;
+      }
+
+      .lb-icon-btn:active {
+        transform: scale(0.92);
+      }
+
+      .lb-icon-btn:disabled {
+        opacity: 0.32;
+        cursor: not-allowed;
+      }
+
+      .lb-icon-btn.is-playing {
+        background: rgba(200, 160, 84, 0.28);
+        border-color: rgba(229, 201, 131, 0.78);
+        color: #f8e3b0;
+      }
+
+      .lb-icon-btn.is-fav {
+        background: rgba(255, 253, 249, 0.94);
+        border-color: rgba(200, 82, 73, 0.4);
+      }
+
+      .lb-icon-btn.is-fav svg {
+        fill: var(--heart);
+        stroke: var(--heart);
       }
 
       .lb-stage {
+        position: relative;
         flex: 1;
         display: flex;
         align-items: center;
         justify-content: center;
         overflow: hidden;
-        padding: 12px 0;
+        padding: 10px 0;
+        touch-action: pinch-zoom;
+        user-select: none;
+        -webkit-user-select: none;
       }
 
       .lb-stage img {
@@ -529,27 +1475,257 @@
         max-height: 100%;
         object-fit: contain;
         border-radius: 8px;
+        will-change: transform, opacity;
+        -webkit-user-drag: none;
+      }
+
+      .lb-stage img.anim-next {
+        animation: lbSlideInNext 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+
+      .lb-stage img.anim-prev {
+        animation: lbSlideInPrev 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+
+      .lb-stage img.anim-fade {
+        animation: lbFadeIn 0.36s ease both;
+      }
+
+      @keyframes lbSlideInNext {
+        from {
+          opacity: 0.35;
+          transform: translateX(36px);
+        }
+        to {
+          opacity: 1;
+          transform: translateX(0);
+        }
+      }
+
+      @keyframes lbSlideInPrev {
+        from {
+          opacity: 0.35;
+          transform: translateX(-36px);
+        }
+        to {
+          opacity: 1;
+          transform: translateX(0);
+        }
+      }
+
+      @keyframes lbFadeIn {
+        from {
+          opacity: 0;
+          transform: scale(0.985);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+
+      .lb-loader {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        color: rgba(244, 235, 225, 0.85);
+        font-size: 0.9rem;
+        background: transparent;
+        border: 0;
+        padding: 16px;
+        cursor: default;
+        font-family: inherit;
+      }
+
+      .lb-loader[data-error="1"] {
+        cursor: pointer;
+        color: #f6d5a3;
+        font-weight: 600;
+      }
+
+      .lb-spinner {
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        border: 2.5px solid rgba(244, 235, 225, 0.24);
+        border-top-color: var(--gold);
+        animation: spin 0.8s linear infinite;
+      }
+
+      .lb-loader[data-error="1"] .lb-spinner {
+        display: none;
       }
 
       .lb-nav {
         display: flex;
         align-items: center;
         justify-content: center;
-        gap: 16px;
+        gap: 14px;
+        z-index: 2;
       }
 
-      .lb-nav button {
-        border: 1px solid rgba(255, 255, 255, 0.25);
+      .lb-nav-btn {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        border: 1px solid rgba(255, 255, 255, 0.22);
         background: rgba(255, 255, 255, 0.12);
-        color: #fff;
-        border-radius: 999px;
-        padding: 10px 20px;
-        font-size: 0.95rem;
+        color: #fffdf9;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
         cursor: pointer;
+        transition: transform 0.12s ease, opacity 0.15s ease;
       }
 
-      .lb-nav button:disabled {
-        opacity: 0.35;
+      .lb-nav-btn svg {
+        width: 20px;
+        height: 20px;
+      }
+
+      .lb-nav-btn:active {
+        transform: scale(0.92);
+      }
+
+      .lb-nav-btn:disabled {
+        opacity: 0.28;
+        cursor: not-allowed;
+      }
+
+      .lb-shuffle-btn {
+        height: 44px;
+        border-radius: 999px;
+        border: 1px solid rgba(229, 201, 131, 0.45);
+        background: rgba(200, 160, 84, 0.18);
+        color: #f8e3b0;
+        padding: 0 16px;
+        font-size: 0.88rem;
+        font-weight: 600;
+        font-family: var(--sans);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        cursor: pointer;
+        transition: transform 0.12s ease, background 0.15s ease;
+      }
+
+      .lb-shuffle-btn svg {
+        width: 16px;
+        height: 16px;
+      }
+
+      .lb-shuffle-btn:active {
+        transform: scale(0.95);
+      }
+
+      /* ---------- Botones de compartir nativo (Etapa 5) ---------- */
+      .share-row {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin: 0 0 14px;
+      }
+
+      .sheet-share-row {
+        margin: 0 0 12px;
+      }
+
+      .share-action-btn {
+        width: 100%;
+        min-height: 40px;
+        border: 1px solid #d9b5a6;
+        background: var(--accent-soft);
+        color: var(--accent-dark);
+        border-radius: 12px;
+        padding: 8px 14px;
+        font-size: 0.86rem;
+        font-weight: 600;
+        font-family: var(--sans);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        cursor: pointer;
+        box-shadow: 0 2px 6px rgba(74, 49, 34, 0.04);
+        transition: background 0.15s ease, transform 0.12s ease, opacity 0.15s;
+      }
+
+      .share-action-btn svg {
+        width: 16px;
+        height: 16px;
+        flex-shrink: 0;
+      }
+
+      .share-action-btn.is-ready {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fffdf9;
+      }
+
+      .share-action-btn:active {
+        transform: scale(0.98);
+      }
+
+      .share-action-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      .share-status {
+        font-size: 0.78rem;
+        color: var(--muted);
+        text-align: center;
+        line-height: 1.35;
+      }
+
+      .lb-share-status {
+        text-align: center;
+        font-size: 0.78rem;
+        color: #f6d5a3;
+        padding: 0 12px 6px;
+        z-index: 2;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .trail-node.is-pending::before,
+        .trail-node.just-unlocked .node-medallion,
+        .icon-btn.spinning svg,
+        .code-boxes.shake,
+        .unlock-celebration,
+        .reveal-stagger,
+        .confetti-piece,
+        .fav-btn.just-popped,
+        .lb-icon-btn.just-popped,
+        .lb-stage img.anim-next,
+        .lb-stage img.anim-prev,
+        .lb-stage img.anim-fade,
+        .lb-spinner {
+          animation: none !important;
+        }
+        .sheet-backdrop,
+        .sheet-panel,
+        .node-seal,
+        .node-medallion,
+        .nav-icon-btn,
+        .code-digit,
+        .fav-btn,
+        .chip-btn,
+        .album-action-btn,
+        .lb-icon-btn,
+        .lb-nav-btn,
+        .lb-shuffle-btn,
+        .lb-progress,
+        .lightbox,
+        .btn,
+        .share-action-btn {
+          transition: none !important;
+        }
       }
     </style>
   </head>
@@ -587,29 +1763,54 @@
       <!-- Vista principal -->
       <section id="app-view" class="hidden">
         <header class="header">
-          <div>
+          <div class="brand-group">
             <h1 class="brand-title">Álbum sorpresa</h1>
-            <p class="brand-sub">Pequeñas pistas, recuerdos compartidos</p>
+            <span id="summary-pill" class="summary-pill hidden"></span>
           </div>
           <div class="header-actions">
-            <button id="refresh-btn" class="icon-btn" type="button">
-              Actualizar
+            <button
+              id="refresh-btn"
+              class="icon-btn"
+              type="button"
+              title="Actualizar"
+              aria-label="Actualizar"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                <polyline points="21 3 21 9 15 9" />
+              </svg>
             </button>
             <button
               id="logout-btn"
               class="icon-btn"
               type="button"
-              title="Salir"
+              title="Cambiar contraseña"
               aria-label="Cambiar contraseña"
             >
-              Salir
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                <polyline points="16 17 21 12 16 7" />
+                <line x1="21" y1="12" x2="9" y2="12" />
+              </svg>
             </button>
           </div>
         </header>
-
-        <div id="summary-strip" class="summary-strip hidden">
-          <span id="summary-text"></span>
-        </div>
 
         <div id="install-banner" class="banner hidden">
           <p>
@@ -635,27 +1836,319 @@
 
         <div id="global-error" class="feedback error hidden"></div>
         <div id="loading" class="loading-row hidden">Abriendo el álbum…</div>
-        <div id="pistas-container"></div>
 
-        <p class="footer-note">
-          Las fotos desbloqueadas se guardan en este teléfono para abrirlas más
-          rápido.
-        </p>
+        <!-- Vista 1: Camino -->
+        <div id="trail-view">
+          <div id="trail-container"></div>
+        </div>
+
+        <!-- Vista 2: Álbum completo y Favoritas -->
+        <div id="album-view" class="hidden">
+          <div
+            id="album-chips"
+            class="album-chips hidden"
+            role="tablist"
+            aria-label="Filtrar fotos"
+          ></div>
+          <div id="album-actions" class="album-actions hidden">
+            <button
+              id="btn-slideshow"
+              class="album-action-btn is-primary"
+              type="button"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <polygon points="6 4 20 12 6 20 6 4" />
+              </svg>
+              <span>Presentación</span>
+            </button>
+            <button
+              id="btn-random"
+              class="album-action-btn"
+              type="button"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <polyline points="16 3 21 3 21 8" />
+                <line x1="4" y1="20" x2="21" y2="3" />
+                <polyline points="21 16 21 21 16 21" />
+                <line x1="15" y1="15" x2="21" y2="21" />
+                <line x1="4" y1="4" x2="9" y2="9" />
+              </svg>
+              <span>Al azar</span>
+            </button>
+          </div>
+          <div id="album-share-row" class="share-row hidden">
+            <button
+              id="btn-share-album"
+              class="share-action-btn"
+              type="button"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
+                <polyline points="16 6 12 2 8 6" />
+                <line x1="12" y1="2" x2="12" y2="15" />
+              </svg>
+              <span id="btn-share-album-label">Compartir / Guardar</span>
+            </button>
+            <div
+              id="album-share-status"
+              class="share-status hidden"
+              aria-live="polite"
+            ></div>
+          </div>
+          <div id="album-content"></div>
+        </div>
       </section>
     </main>
 
-    <!-- Visor de fotos a pantalla completa -->
-    <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true">
+    <!-- Barra inferior fija solo con iconos -->
+    <nav
+      id="bottom-nav"
+      class="bottom-nav hidden"
+      aria-label="Navegación principal"
+    >
+      <button
+        id="nav-trail-btn"
+        class="nav-icon-btn active"
+        type="button"
+        aria-label="Camino"
+        aria-current="page"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="6" cy="19" r="2.2" />
+          <circle cx="18" cy="5" r="2.2" />
+          <path d="M8.2 19h5.3a3.5 3.5 0 0 0 0-7h-3a3.5 3.5 0 0 1 0-7h5.3" />
+        </svg>
+      </button>
+
+      <button
+        id="nav-album-btn"
+        class="nav-icon-btn"
+        type="button"
+        aria-label="Álbum"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <rect x="3" y="4" width="18" height="16" rx="3" />
+          <circle cx="8.5" cy="9.5" r="1.5" />
+          <path d="M21 15l-4.5-4.5L7 20" />
+        </svg>
+      </button>
+    </nav>
+
+    <!-- Bottom sheet animado de parada (altura 3/4 de pantalla) -->
+    <div
+      id="node-sheet"
+      class="sheet-backdrop hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Detalle de la parada"
+    >
+      <div id="sheet-panel" class="sheet-panel">
+        <div id="sheet-grab-area" class="sheet-grab-area">
+          <div class="sheet-handle" aria-hidden="true"></div>
+          <div class="sheet-top">
+            <div id="sheet-meta"></div>
+            <button
+              id="sheet-close"
+              class="sheet-close"
+              type="button"
+              aria-label="Cerrar"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+        <div id="sheet-body"></div>
+      </div>
+    </div>
+
+    <!-- Capa de confeti para celebración -->
+    <div id="confetti-layer" class="confetti-layer" aria-hidden="true"></div>
+
+    <!-- Visor mejorado a pantalla completa (swipe, favorita, slideshow, al azar) -->
+    <div
+      id="lightbox"
+      class="lightbox hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Visor de recuerdos"
+    >
+      <div id="lb-progress" class="lb-progress" aria-hidden="true">
+        <div id="lb-progress-fill" class="lb-progress-fill"></div>
+      </div>
+
       <div class="lb-bar">
-        <span id="lb-caption"></span>
-        <button id="lb-close" class="lb-close" type="button">Cerrar</button>
+        <div class="lb-meta">
+          <div id="lb-title" class="lb-title"></div>
+          <div id="lb-sub" class="lb-sub"></div>
+        </div>
+        <div class="lb-actions">
+          <button
+            id="lb-play-btn"
+            class="lb-icon-btn"
+            type="button"
+            aria-label="Iniciar presentación"
+            aria-pressed="false"
+          ></button>
+          <button
+            id="lb-fav-btn"
+            class="lb-icon-btn"
+            type="button"
+            aria-label="Añadir a favoritas"
+            aria-pressed="false"
+          ></button>
+          <button
+            id="lb-share-btn"
+            class="lb-icon-btn"
+            type="button"
+            aria-label="Compartir o guardar foto"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
+              <polyline points="16 6 12 2 8 6" />
+              <line x1="12" y1="2" x2="12" y2="15" />
+            </svg>
+          </button>
+          <button
+            id="lb-close"
+            class="lb-icon-btn"
+            type="button"
+            aria-label="Cerrar visor"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
       </div>
-      <div class="lb-stage">
-        <img id="lb-img" alt="Recuerdo ampliado" />
+
+      <div id="lb-stage" class="lb-stage">
+        <img id="lb-img" class="hidden" alt="Recuerdo ampliado" />
+        <button id="lb-loader" class="lb-loader hidden" type="button">
+          <span class="lb-spinner" aria-hidden="true"></span>
+          <span id="lb-loader-text">Cargando foto…</span>
+        </button>
       </div>
+
+      <div
+        id="lb-share-status"
+        class="lb-share-status hidden"
+        aria-live="polite"
+      ></div>
       <div class="lb-nav">
-        <button id="lb-prev" type="button">← Anterior</button>
-        <button id="lb-next" type="button">Siguiente →</button>
+        <button
+          id="lb-prev"
+          class="lb-nav-btn"
+          type="button"
+          aria-label="Foto anterior"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+        </button>
+
+        <button
+          id="lb-shuffle-btn"
+          class="lb-shuffle-btn"
+          type="button"
+          aria-label="Ver otro recuerdo al azar"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <polyline points="16 3 21 3 21 8" />
+            <line x1="4" y1="20" x2="21" y2="3" />
+            <polyline points="21 16 21 21 16 21" />
+            <line x1="15" y1="15" x2="21" y2="21" />
+            <line x1="4" y1="4" x2="9" y2="9" />
+          </svg>
+          <span>Al azar</span>
+        </button>
+
+        <button
+          id="lb-next"
+          class="lb-nav-btn"
+          type="button"
+          aria-label="Siguiente foto"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <polyline points="9 18 15 12 9 6" />
+          </svg>
+        </button>
       </div>
     </div>
 
@@ -666,15 +2159,83 @@
         const API_URL =
           "https://script.google.com/macros/s/AKfycbyVE1M31uL1ure50IEnVpaXKvyRvk2ceDdO8gmt140K5OGpinv4WOU76oK9vZxc4O9big/exec";
         const TOKEN_KEY = "album_sorpresa_token";
+        const FAVS_KEY = "album_sorpresa_favs_v1";
         const DB_NAME = "album-sorpresa-cache-v1";
         const STORE_NAME = "photos";
+        const SLIDESHOW_MS = 4500;
+
+        const HEART_SVG =
+          '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+          '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" stroke-linecap="round" stroke-linejoin="round" />' +
+          "</svg>";
+
+        const LB_HEART_SVG =
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+          '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />' +
+          "</svg>";
+
+        const PLAY_SVG =
+          '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' +
+          '<polygon points="7 4 20 12 7 20 7 4" />' +
+          "</svg>";
+
+        const PAUSE_SVG =
+          '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' +
+          '<rect x="6" y="4" width="4" height="16" rx="1" />' +
+          '<rect x="14" y="4" width="4" height="16" rx="1" />' +
+          "</svg>";
+
+        const SHARE_SVG =
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+          '<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />' +
+          '<polyline points="16 6 12 2 8 6" />' +
+          '<line x1="12" y1="2" x2="12" y2="15" />' +
+          "</svg>";
+
+        function loadFavorites() {
+          try {
+            const raw = localStorage.getItem(FAVS_KEY);
+            if (!raw) return new Set();
+            const parsed = JSON.parse(raw);
+            if (!Array.isArray(parsed)) return new Set();
+            return new Set(parsed.map(String));
+          } catch (e) {
+            return new Set();
+          }
+        }
 
         const state = {
           token: localStorage.getItem(TOKEN_KEY) || "",
           pistas: [],
+          activeTab: "trail",
+          albumFilter: "all", // "all" | "favs" | "dia:<id>"
+          favorites: loadFavorites(),
+          activeDia: null,
+          sheetCloseTimer: null,
+          confettiTimer: null,
           oneSignal: null,
-          photoCacheMem: {}, // key "dia:idx" -> dataUrl
-          lightbox: { dia: null, idx: 0, total: 0, title: "" },
+          photoCacheMem: {}, // "dia:idx" -> dataUrl
+          photoVersionMem: {}, // dia -> fotos_version
+          photoInflight: {}, // "dia:idx@version" -> Promise
+          thumbLoadingRun: 0,
+          sheetLoadingRun: 0,
+          albumLoadingRun: 0,
+          lastRandomKey: "",
+          sharePreparingKey: "",
+          shareReadyKey: "",
+          shareReadyFiles: null,
+          lightbox: {
+            open: false,
+            items: [],
+            idx: 0,
+            multiCategory: false,
+            playing: false,
+            slideTimer: null,
+            renderRun: 0,
+            loading: false,
+            hasError: false,
+            suppressNextClick: false,
+          },
         };
 
         const el = {
@@ -684,28 +2245,520 @@
           loginError: document.getElementById("login-error"),
           tokenInput: document.getElementById("token-input"),
           appView: document.getElementById("app-view"),
+          bottomNav: document.getElementById("bottom-nav"),
+          navTrailBtn: document.getElementById("nav-trail-btn"),
+          navAlbumBtn: document.getElementById("nav-album-btn"),
+          trailView: document.getElementById("trail-view"),
+          albumView: document.getElementById("album-view"),
+          albumChips: document.getElementById("album-chips"),
+          albumActions: document.getElementById("album-actions"),
+          btnSlideshow: document.getElementById("btn-slideshow"),
+          btnRandom: document.getElementById("btn-random"),
+          albumShareRow: document.getElementById("album-share-row"),
+          btnShareAlbum: document.getElementById("btn-share-album"),
+          btnShareAlbumLabel: document.getElementById("btn-share-album-label"),
+          albumShareStatus: document.getElementById("album-share-status"),
+          albumContent: document.getElementById("album-content"),
+          trailContainer: document.getElementById("trail-container"),
           refreshBtn: document.getElementById("refresh-btn"),
           logoutBtn: document.getElementById("logout-btn"),
-          summaryStrip: document.getElementById("summary-strip"),
-          summaryText: document.getElementById("summary-text"),
+          summaryPill: document.getElementById("summary-pill"),
           installBanner: document.getElementById("install-banner"),
           pushBanner: document.getElementById("push-banner"),
           pushBannerText: document.getElementById("push-banner-text"),
           pushBtn: document.getElementById("push-btn"),
           globalError: document.getElementById("global-error"),
           loading: document.getElementById("loading"),
-          container: document.getElementById("pistas-container"),
+          nodeSheet: document.getElementById("node-sheet"),
+          sheetPanel: document.getElementById("sheet-panel"),
+          sheetGrabArea: document.getElementById("sheet-grab-area"),
+          sheetMeta: document.getElementById("sheet-meta"),
+          sheetBody: document.getElementById("sheet-body"),
+          sheetClose: document.getElementById("sheet-close"),
+          confettiLayer: document.getElementById("confetti-layer"),
           lightbox: document.getElementById("lightbox"),
-          lbCaption: document.getElementById("lb-caption"),
-          lbImg: document.getElementById("lb-img"),
+          lbProgress: document.getElementById("lb-progress"),
+          lbProgressFill: document.getElementById("lb-progress-fill"),
+          lbTitle: document.getElementById("lb-title"),
+          lbSub: document.getElementById("lb-sub"),
+          lbPlayBtn: document.getElementById("lb-play-btn"),
+          lbFavBtn: document.getElementById("lb-fav-btn"),
+          lbShareBtn: document.getElementById("lb-share-btn"),
+          lbShareStatus: document.getElementById("lb-share-status"),
           lbClose: document.getElementById("lb-close"),
+          lbStage: document.getElementById("lb-stage"),
+          lbImg: document.getElementById("lb-img"),
+          lbLoader: document.getElementById("lb-loader"),
+          lbLoaderText: document.getElementById("lb-loader-text"),
           lbPrev: document.getElementById("lb-prev"),
+          lbShuffleBtn: document.getElementById("lb-shuffle-btn"),
           lbNext: document.getElementById("lb-next"),
         };
 
-        /* ---------- IndexedDB para caché persistente de fotos ---------- */
+        el.lbFavBtn.innerHTML = LB_HEART_SVG;
+        el.lbPlayBtn.innerHTML = PLAY_SVG;
+
+        /* ---------- Favoritas locales (localStorage) ---------- */
+        function saveFavorites() {
+          try {
+            localStorage.setItem(
+              FAVS_KEY,
+              JSON.stringify(Array.from(state.favorites))
+            );
+          } catch (e) {}
+        }
+
+        function isFav(dia, idx) {
+          return state.favorites.has(String(dia) + ":" + Number(idx));
+        }
+
+        function getUnlockedWithPhotos() {
+          return (state.pistas || []).filter(
+            (p) => p.encontrada && Number(p.num_fotos) > 0
+          );
+        }
+
+        function buildCategoryPhotoEntries(p) {
+          const entries = [];
+          if (!p || !p.encontrada) return entries;
+          const total = Number(p.num_fotos || 0);
+          const title = p.categoria_nombre || "Parada " + p.dia;
+          for (let i = 0; i < total; i++) {
+            entries.push({
+              dia: String(p.dia),
+              idx: i,
+              total: total,
+              title: title,
+              fecha: String(p.fecha || ""),
+              pista: p,
+              key: String(p.dia) + ":" + i,
+            });
+          }
+          return entries;
+        }
+
+        function getUnlockedPhotoEntries() {
+          const entries = [];
+          getUnlockedWithPhotos().forEach((p) => {
+            entries.push.apply(entries, buildCategoryPhotoEntries(p));
+          });
+          return entries;
+        }
+
+        function getAlbumFilteredEntries() {
+          const all = getUnlockedPhotoEntries();
+          if (state.albumFilter === "favs") {
+            return {
+              items: all.filter((e) => state.favorites.has(e.key)),
+              multiCategory: true,
+            };
+          }
+          if (state.albumFilter.indexOf("dia:") === 0) {
+            const targetDia = state.albumFilter.slice(4);
+            const p = getUnlockedWithPhotos().find(
+              (item) => String(item.dia) === targetDia
+            );
+            return {
+              items: p ? buildCategoryPhotoEntries(p) : [],
+              multiCategory: false,
+            };
+          }
+          return { items: all, multiCategory: true };
+        }
+
+        function getFavCount() {
+          return getUnlockedPhotoEntries().filter((e) =>
+            state.favorites.has(e.key)
+          ).length;
+        }
+
+        function updateFavChipCount() {
+          const badge = document.getElementById("fav-chip-count");
+          if (badge) {
+            badge.textContent = String(getFavCount());
+          }
+        }
+
+        function syncLightboxFavUI(animate) {
+          const lb = state.lightbox;
+          const item = lb.items[lb.idx];
+          if (!item) return;
+          const fav = isFav(item.dia, item.idx);
+          el.lbFavBtn.classList.toggle("is-fav", fav);
+          el.lbFavBtn.setAttribute("aria-pressed", fav ? "true" : "false");
+          el.lbFavBtn.setAttribute(
+            "aria-label",
+            fav ? "Quitar de favoritas" : "Añadir a favoritas"
+          );
+          if (animate && fav && !prefersReducedMotion()) {
+            el.lbFavBtn.classList.remove("just-popped");
+            void el.lbFavBtn.offsetWidth;
+            el.lbFavBtn.classList.add("just-popped");
+          }
+        }
+
+        function syncFavoriteButtons(dia, idx, nowFav) {
+          const d = String(dia);
+          const i = String(Number(idx));
+          document
+            .querySelectorAll(
+              '.fav-btn[data-fav-dia="' +
+                CSS.escape(d) +
+                '"][data-fav-idx="' +
+                CSS.escape(i) +
+                '"]'
+            )
+            .forEach((btn) => {
+              btn.classList.toggle("is-fav", nowFav);
+              btn.setAttribute("aria-pressed", nowFav ? "true" : "false");
+              btn.setAttribute(
+                "aria-label",
+                nowFav ? "Quitar de favoritas" : "Añadir a favoritas"
+              );
+              if (nowFav && !prefersReducedMotion()) {
+                btn.classList.remove("just-popped");
+                void btn.offsetWidth;
+                btn.classList.add("just-popped");
+              }
+            });
+
+          const lb = state.lightbox;
+          if (lb.open && lb.items[lb.idx]) {
+            const cur = lb.items[lb.idx];
+            if (cur.dia === d && String(cur.idx) === i) {
+              syncLightboxFavUI(true);
+            }
+          }
+        }
+
+        function toggleFav(dia, idx) {
+          const key = String(dia) + ":" + Number(idx);
+          const nowFav = !state.favorites.has(key);
+          if (nowFav) {
+            state.favorites.add(key);
+          } else {
+            state.favorites.delete(key);
+          }
+          saveFavorites();
+          syncFavoriteButtons(dia, idx, nowFav);
+          if (state.albumFilter === "favs") {
+            resetShareReadyState();
+          }
+          if (state.activeTab === "album" && state.albumFilter === "favs") {
+            renderAlbum();
+          } else {
+            updateFavChipCount();
+          }
+          return nowFav;
+        }
+
+        /* ---------- Compartir / Guardar nativo (solo navigator.share({ files })) ---------- */
+        function getExtFromMime(mime) {
+          const map = {
+            "image/jpeg": "jpg",
+            "image/jpg": "jpg",
+            "image/png": "png",
+            "image/webp": "webp",
+            "image/gif": "gif",
+            "image/heic": "heic",
+            "image/heif": "heif",
+          };
+          return map[String(mime || "").toLowerCase()] || "jpg";
+        }
+
+        function sanitizeSlug(str) {
+          return String(str || "")
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/^-+|-+$/g, "")
+            .slice(0, 40);
+        }
+
+        function dataUrlToBlob(dataUrl) {
+          const str = String(dataUrl || "");
+          const match = str.match(
+            /^data:([^;,]+)?(?:;charset=[^;,]+)?;base64,(.+)$/i
+          );
+          if (!match) return null;
+          const mime = (match[1] || "image/jpeg").toLowerCase();
+          const b64 = match[2].replace(/\s+/g, "");
+          const bin = atob(b64);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) {
+            bytes[i] = bin.charCodeAt(i);
+          }
+          return new Blob([bytes], { type: mime });
+        }
+
+        function buildPhotoFilename(entry, mime) {
+          const daySlug = sanitizeSlug(entry.dia) || "x";
+          const slug = sanitizeSlug(entry.title) || "recuerdo";
+          return (
+            "album-dia-" +
+            daySlug +
+            "-" +
+            slug +
+            "-" +
+            (Number(entry.idx) + 1) +
+            "." +
+            getExtFromMime(mime)
+          );
+        }
+
+        function entryToFileSync(entry) {
+          const dataUrl = state.photoCacheMem[entry.key];
+          if (!dataUrl) return null;
+          const blob = dataUrlToBlob(dataUrl);
+          if (!blob) return null;
+          const name = buildPhotoFilename(entry, blob.type);
+          return new File([blob], name, { type: blob.type });
+        }
+
+        function buildShareBatchKey(scopeId, entries) {
+          return scopeId + "|" + entries.map((e) => e.key).join(",");
+        }
+
+        function resetShareReadyState() {
+          state.shareReadyKey = "";
+          state.shareReadyFiles = null;
+        }
+
+        function setShareStatusEl(node, msg) {
+          if (!node) return;
+          if (!msg) {
+            node.textContent = "";
+            node.classList.add("hidden");
+            return;
+          }
+          node.textContent = msg;
+          node.classList.remove("hidden");
+        }
+
+        function formatShareButtonLabel(count) {
+          return count === 1
+            ? "Guardar / Compartir foto"
+            : "Guardar / Compartir " + count + " fotos";
+        }
+
+        function canShareFilesPayload(files) {
+          if (
+            !files ||
+            !files.length ||
+            typeof navigator.share !== "function" ||
+            typeof navigator.canShare !== "function"
+          ) {
+            return false;
+          }
+          try {
+            return navigator.canShare({ files: files });
+          } catch (e) {
+            return false;
+          }
+        }
+
+        async function invokeNativeShareFiles(files, statusEl) {
+          if (typeof navigator.share !== "function") {
+            setShareStatusEl(
+              statusEl,
+              "Tu navegador no admite compartir fotos. Mantén pulsada la foto para guardarla."
+            );
+            return;
+          }
+          if (
+            typeof navigator.canShare === "function" &&
+            !canShareFilesPayload(files)
+          ) {
+            setShareStatusEl(
+              statusEl,
+              files.length > 1
+                ? "Este navegador no admite compartir tantas fotos a la vez. Prueba desde una categoría o foto individual."
+                : "Este navegador no admite compartir esta foto. Mantén pulsada la imagen para guardarla."
+            );
+            return;
+          }
+          setShareStatusEl(statusEl, "");
+          try {
+            await navigator.share({ files: files });
+          } catch (err) {
+            if (err && err.name === "AbortError") {
+              return;
+            }
+            setShareStatusEl(
+              statusEl,
+              "No se pudo abrir la hoja de compartir en este dispositivo."
+            );
+          }
+        }
+
+        function updateAlbumShareButtonUI() {
+          if (!el.albumShareRow || !el.btnShareAlbum || !el.btnShareAlbumLabel) {
+            return;
+          }
+          const { items } = getAlbumFilteredEntries();
+          if (!items.length) {
+            el.albumShareRow.classList.add("hidden");
+            setShareStatusEl(el.albumShareStatus, "");
+            return;
+          }
+          const batchKey = buildShareBatchKey("album:" + state.albumFilter, items);
+          const isReady =
+            state.shareReadyKey === batchKey &&
+            Array.isArray(state.shareReadyFiles) &&
+            state.shareReadyFiles.length === items.length;
+          el.albumShareRow.classList.remove("hidden");
+          el.btnShareAlbum.classList.toggle("is-ready", isReady);
+          el.btnShareAlbum.disabled = state.sharePreparingKey === batchKey;
+          if (isReady) {
+            el.btnShareAlbumLabel.textContent =
+              items.length === 1
+                ? "Compartir foto"
+                : "Compartir " + items.length + " fotos";
+          } else {
+            el.btnShareAlbumLabel.textContent = formatShareButtonLabel(items.length);
+          }
+        }
+
+        async function handleBatchShareTap(scopeId, entries, btn, labelEl, statusEl) {
+          if (!entries || !entries.length) return;
+          const batchKey = buildShareBatchKey(scopeId, entries);
+          if (state.sharePreparingKey === batchKey) return;
+
+          setShareStatusEl(statusEl, "");
+
+          // Si ya preparamos los File en memoria y el usuario hace el segundo toque,
+          // llamamos a navigator.share de forma síncrona (activación transitoria iOS WebKit).
+          if (
+            state.shareReadyKey === batchKey &&
+            Array.isArray(state.shareReadyFiles) &&
+            state.shareReadyFiles.length === entries.length
+          ) {
+            const readyFiles = state.shareReadyFiles;
+            resetShareReadyState();
+            if (btn) btn.classList.remove("is-ready");
+            if (labelEl) labelEl.textContent = formatShareButtonLabel(entries.length);
+            await invokeNativeShareFiles(readyFiles, statusEl);
+            return;
+          }
+
+          // Si todas están ya en memoria, convertimos síncrono y abrimos la hoja directamente.
+          const missing = entries.filter((e) => !state.photoCacheMem[e.key]);
+          if (!missing.length) {
+            const files = [];
+            for (let i = 0; i < entries.length; i++) {
+              try {
+                const file = entryToFileSync(entries[i]);
+                if (file) files.push(file);
+              } catch (e) {}
+            }
+            if (!files.length) {
+              setShareStatusEl(statusEl, "No se pudieron preparar las fotos.");
+              return;
+            }
+            await invokeNativeShareFiles(files, statusEl);
+            return;
+          }
+
+          // Faltan fotos en memoria: preparamos primero (sin perder la activación en iOS).
+          state.sharePreparingKey = batchKey;
+          if (btn) {
+            btn.disabled = true;
+            btn.classList.remove("is-ready");
+          }
+          if (labelEl) {
+            labelEl.textContent = "Preparando 0 / " + entries.length + "…";
+          }
+
+          let doneCount = entries.length - missing.length;
+          if (labelEl) {
+            labelEl.textContent =
+              "Preparando " + doneCount + " / " + entries.length + "…";
+          }
+
+          for (let i = 0; i < missing.length; i++) {
+            const entry = missing[i];
+            const res = await fetchPhotoOnce(entry.pista, entry.idx);
+            if (res.ok && res.dataUrl) {
+              syncLoadedPhotoInDom(entry.dia, entry.idx, res.dataUrl);
+              doneCount++;
+              if (labelEl) {
+                labelEl.textContent =
+                  "Preparando " + doneCount + " / " + entries.length + "…";
+              }
+            } else if (res.error === "unauthorized") {
+              state.sharePreparingKey = "";
+              forceLogout("La contraseña cambió o no es válida.");
+              return;
+            }
+          }
+
+          state.sharePreparingKey = "";
+          if (!document.body.contains(btn)) return;
+          btn.disabled = false;
+
+          const preparedFiles = [];
+          for (let i = 0; i < entries.length; i++) {
+            try {
+              const file = entryToFileSync(entries[i]);
+              if (file) preparedFiles.push(file);
+            } catch (e) {}
+          }
+
+          if (!preparedFiles.length) {
+            if (labelEl) labelEl.textContent = formatShareButtonLabel(entries.length);
+            setShareStatusEl(
+              statusEl,
+              "No se pudieron descargar las fotos. Revisa tu conexión."
+            );
+            return;
+          }
+
+          state.shareReadyKey = batchKey;
+          state.shareReadyFiles = preparedFiles;
+          btn.classList.add("is-ready");
+          if (labelEl) {
+            labelEl.textContent =
+              preparedFiles.length === 1
+                ? "Compartir foto"
+                : "Compartir " + preparedFiles.length + " fotos";
+          }
+          setShareStatusEl(
+            statusEl,
+            "Listas. Toca de nuevo para abrir el menú de compartir."
+          );
+        }
+
+        function handleLightboxShareTap() {
+          const lb = state.lightbox;
+          const item = lb.items[lb.idx];
+          if (!item) return;
+          if (!state.photoCacheMem[item.key]) {
+            setShareStatusEl(
+              el.lbShareStatus,
+              "Espera a que termine de cargar la foto."
+            );
+            return;
+          }
+          let file = null;
+          try {
+            file = entryToFileSync(item);
+          } catch (e) {
+            file = null;
+          }
+          if (!file) {
+            setShareStatusEl(
+              el.lbShareStatus,
+              "No se pudo preparar esta foto."
+            );
+            return;
+          }
+          invokeNativeShareFiles([file], el.lbShareStatus);
+        }
+
+                /* ---------- IndexedDB para caché persistente de fotos ---------- */
         function openPhotoDB() {
-          return new Promise((resolve, reject) => {
+          return new Promise((resolve) => {
             if (!("indexedDB" in window)) {
               resolve(null);
               return;
@@ -731,11 +2784,7 @@
               const req = tx.objectStore(STORE_NAME).get(dia + ":" + idx);
               req.onsuccess = () => {
                 const row = req.result;
-                if (
-                  row &&
-                  row.dataUrl &&
-                  row.version === expectedVersion
-                ) {
+                if (row && row.dataUrl && row.version === expectedVersion) {
                   resolve(row.dataUrl);
                 } else {
                   resolve(null);
@@ -798,6 +2847,26 @@
           });
         }
 
+        function syncMemVersion(dia, numFotos, version) {
+          const d = String(dia);
+          const v = String(version || "");
+          if (state.photoVersionMem[d] !== v) {
+            Object.keys(state.photoCacheMem).forEach((k) => {
+              if (k.indexOf(d + ":") === 0) {
+                delete state.photoCacheMem[k];
+              }
+            });
+            state.photoVersionMem[d] = v;
+          } else {
+            Object.keys(state.photoCacheMem).forEach((k) => {
+              if (k.indexOf(d + ":") === 0) {
+                const idx = Number(k.split(":")[1]);
+                if (idx >= numFotos) delete state.photoCacheMem[k];
+              }
+            });
+          }
+        }
+
         /* ---------- Comunicación segura con Apps Script ---------- */
         async function apiPost(payload) {
           const res = await fetch(API_URL, {
@@ -812,6 +2881,55 @@
             throw new Error("No se pudo conectar con el álbum.");
           }
           return res.json();
+        }
+
+        /* ---------- Cargador único deduplicado de fotos ---------- */
+        async function fetchPhotoOnce(p, idx) {
+          const dia = String(p.dia);
+          const total = Number(p.num_fotos || 0);
+          const version = String(p.fotos_version || "");
+          syncMemVersion(dia, total, version);
+          const memKey = dia + ":" + idx;
+
+          if (state.photoCacheMem[memKey]) {
+            return { ok: true, dataUrl: state.photoCacheMem[memKey] };
+          }
+
+          const cached = await idbGetPhoto(dia, idx, version);
+          if (cached) {
+            state.photoCacheMem[memKey] = cached;
+            return { ok: true, dataUrl: cached };
+          }
+
+          const flightKey = memKey + "@" + version;
+          if (state.photoInflight[flightKey]) {
+            return state.photoInflight[flightKey];
+          }
+
+          const promise = (async () => {
+            try {
+              const data = await apiPost({
+                action: "foto",
+                dia: dia,
+                idx: idx,
+              });
+              if (!data.ok) {
+                return { ok: false, error: data.error || "error" };
+              }
+              const v = data.fotos_version || version;
+              syncMemVersion(dia, total, v);
+              state.photoCacheMem[memKey] = data.dataUrl;
+              await idbPutPhoto(dia, idx, v, data.dataUrl);
+              return { ok: true, dataUrl: data.dataUrl };
+            } catch (err) {
+              return { ok: false, error: "network" };
+            } finally {
+              delete state.photoInflight[flightKey];
+            }
+          })();
+
+          state.photoInflight[flightKey] = promise;
+          return promise;
         }
 
         /* ---------- Utilidades UI ---------- */
@@ -856,7 +2974,15 @@
           );
         }
 
+        function prefersReducedMotion() {
+          return (
+            window.matchMedia &&
+            window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          );
+        }
+
         function showError(target, msg) {
+          if (!target) return;
           if (!msg) {
             target.classList.add("hidden");
             target.textContent = "";
@@ -864,6 +2990,208 @@
           }
           target.textContent = msg;
           target.classList.remove("hidden");
+        }
+
+        function sortPistasNewestFirst(list) {
+          return (list || []).slice().sort((a, b) => {
+            const fa = String(a.fecha || "");
+            const fb = String(b.fecha || "");
+            if (fa !== fb) return fa < fb ? 1 : -1;
+            const na = Number(a.dia);
+            const nb = Number(b.dia);
+            if (!isNaN(na) && !isNaN(nb)) return nb - na;
+            return String(b.dia || "").localeCompare(String(a.dia || ""));
+          });
+        }
+
+        function syncLoadedPhotoInDom(dia, idx, dataUrl) {
+          const d = String(dia);
+          const i = String(Number(idx));
+          document
+            .querySelectorAll(
+              '.photo-slot[data-dia="' +
+                CSS.escape(d) +
+                '"][data-idx="' +
+                CSS.escape(i) +
+                '"]'
+            )
+            .forEach((slot) => {
+              if (!slot.querySelector("img")) {
+                renderSlotImg(slot, dataUrl, Number(idx));
+              }
+            });
+          if (Number(idx) === 0) {
+            setTrailThumb(d, dataUrl);
+          }
+        }
+
+        /* ---------- Renderizado reutilizable de foto + corazón ---------- */
+        function buildPhotoTileHtml(p, idx) {
+          const diaStr = String(p.dia);
+          const diaEsc = esc(diaStr);
+          const total = Number(p.num_fotos || 0);
+          const title = p.categoria_nombre || "Parada " + diaStr;
+          const key = diaStr + ":" + idx;
+          const cached = state.photoCacheMem[key];
+          const fav = isFav(diaStr, idx);
+
+          return (
+            '<div class="photo-tile' +
+            (cached ? " has-img" : "") +
+            '" data-tile-dia="' +
+            diaEsc +
+            '" data-tile-idx="' +
+            idx +
+            '">' +
+            '<button type="button" class="photo-slot" data-dia="' +
+            diaEsc +
+            '" data-idx="' +
+            idx +
+            '" data-total="' +
+            total +
+            '" data-title="' +
+            esc(title) +
+            '" aria-label="Abrir foto ' +
+            (idx + 1) +
+            " de " +
+            esc(title) +
+            '">' +
+            (cached
+              ? '<img src="' +
+                esc(cached) +
+                '" alt="Foto ' +
+                (idx + 1) +
+                '" loading="lazy" />'
+              : '<span class="photo-status">Cargando…</span>') +
+            "</button>" +
+            '<button type="button" class="fav-btn' +
+            (fav ? " is-fav" : "") +
+            '" data-fav-dia="' +
+            diaEsc +
+            '" data-fav-idx="' +
+            idx +
+            '" aria-pressed="' +
+            (fav ? "true" : "false") +
+            '" aria-label="' +
+            (fav ? "Quitar de favoritas" : "Añadir a favoritas") +
+            '">' +
+            HEART_SVG +
+            "</button>" +
+            "</div>"
+          );
+        }
+
+        function bindPhotoTiles(container, scope) {
+          container.querySelectorAll(".photo-slot").forEach((slot) => {
+            slot.addEventListener("click", function () {
+              const dia = slot.getAttribute("data-dia");
+              const idx = Number(slot.getAttribute("data-idx"));
+              if (slot.dataset.error === "1") {
+                const p = (state.pistas || []).find(
+                  (item) => String(item.dia) === String(dia)
+                );
+                if (p) retryPhotoSlot(slot, p, idx);
+                return;
+              }
+              openLightboxFromScope(scope, dia, idx);
+            });
+          });
+
+          container.querySelectorAll(".fav-btn").forEach((btn) => {
+            btn.addEventListener("click", function (ev) {
+              ev.stopPropagation();
+              ev.preventDefault();
+              const dia = btn.getAttribute("data-fav-dia");
+              const idx = Number(btn.getAttribute("data-fav-idx"));
+              toggleFav(dia, idx);
+            });
+          });
+        }
+
+        function renderSlotImg(slot, dataUrl, idx) {
+          delete slot.dataset.error;
+          const img = document.createElement("img");
+          img.src = dataUrl;
+          img.alt = "Foto " + (idx + 1);
+          img.loading = "lazy";
+          slot.innerHTML = "";
+          slot.appendChild(img);
+          const tile = slot.closest(".photo-tile");
+          if (tile) tile.classList.add("has-img");
+        }
+
+        function renderSlotError(slot, msg) {
+          slot.dataset.error = "1";
+          slot.innerHTML =
+            '<span class="photo-status">' + esc(msg) + "</span>";
+          const tile = slot.closest(".photo-tile");
+          if (tile) tile.classList.remove("has-img");
+        }
+
+        async function retryPhotoSlot(slot, p, idx) {
+          delete slot.dataset.error;
+          slot.innerHTML = '<span class="photo-status">Cargando…</span>';
+          const res = await fetchPhotoOnce(p, idx);
+          if (!document.body.contains(slot)) return;
+          if (res.ok && res.dataUrl) {
+            renderSlotImg(slot, res.dataUrl, idx);
+            syncLoadedPhotoInDom(String(p.dia), idx, res.dataUrl);
+          } else if (res.error === "unauthorized") {
+            forceLogout("La contraseña cambió o no es válida.");
+          } else {
+            renderSlotError(
+              slot,
+              res.error === "network" ? "Sin conexión · Toca" : "Reintentar"
+            );
+          }
+        }
+
+        /* ---------- Celebración (confeti CSS ligero) ---------- */
+        function launchConfetti() {
+          if (prefersReducedMotion()) return;
+          if (state.confettiTimer) {
+            clearTimeout(state.confettiTimer);
+            state.confettiTimer = null;
+          }
+          const layer = el.confettiLayer;
+          layer.innerHTML = "";
+          const colors = [
+            "#c06b4e",
+            "#d8886b",
+            "#c8a054",
+            "#e5c983",
+            "#fff7e6",
+            "#3a6b4f",
+          ];
+          const frag = document.createDocumentFragment();
+          const count = 34;
+
+          for (let i = 0; i < count; i++) {
+            const piece = document.createElement("span");
+            piece.className = "confetti-piece" + (i % 3 === 0 ? " is-dot" : "");
+            const angle = Math.random() * Math.PI * 2;
+            const dist = 85 + Math.random() * 145;
+            const dx = Math.cos(angle) * dist;
+            const dy = Math.sin(angle) * dist - 60 + 170 * Math.random();
+            const rot =
+              (Math.random() > 0.5 ? 1 : -1) * (240 + Math.random() * 380);
+            const dur = 1.05 + Math.random() * 0.55;
+            const delay = Math.random() * 0.14;
+
+            piece.style.background = colors[i % colors.length];
+            piece.style.setProperty("--dx", dx.toFixed(1) + "px");
+            piece.style.setProperty("--dy", dy.toFixed(1) + "px");
+            piece.style.setProperty("--rot", rot.toFixed(0) + "deg");
+            piece.style.setProperty("--dur", dur.toFixed(2) + "s");
+            piece.style.setProperty("--delay", delay.toFixed(2) + "s");
+            frag.appendChild(piece);
+          }
+
+          layer.appendChild(frag);
+          state.confettiTimer = setTimeout(() => {
+            layer.innerHTML = "";
+            state.confettiTimer = null;
+          }, 1900);
         }
 
         /* ---------- OneSignal Push UI ---------- */
@@ -942,9 +3270,36 @@
           }
         });
 
+        /* ---------- Navegación por pestañas (solo iconos) ---------- */
+        function setTab(tab) {
+          const changed = state.activeTab !== tab;
+          state.activeTab = tab;
+          const isTrail = tab === "trail";
+          el.trailView.classList.toggle("hidden", !isTrail);
+          el.albumView.classList.toggle("hidden", isTrail);
+
+          el.navTrailBtn.classList.toggle("active", isTrail);
+          el.navAlbumBtn.classList.toggle("active", !isTrail);
+          if (isTrail) {
+            el.navTrailBtn.setAttribute("aria-current", "page");
+            el.navAlbumBtn.removeAttribute("aria-current");
+          } else {
+            el.navAlbumBtn.setAttribute("aria-current", "page");
+            el.navTrailBtn.removeAttribute("aria-current");
+            renderAlbum();
+            if (changed) window.scrollTo({ top: 0, behavior: "auto" });
+          }
+        }
+
+        el.navTrailBtn.addEventListener("click", () => setTab("trail"));
+        el.navAlbumBtn.addEventListener("click", () => setTab("album"));
+
         /* ---------- Vistas ---------- */
         function showLogin(errorMsg) {
+          closeSheet(true);
+          closeLightbox();
           el.appView.classList.add("hidden");
+          el.bottomNav.classList.add("hidden");
           el.loginView.classList.remove("hidden");
           showError(el.loginError, errorMsg || "");
           el.tokenInput.focus();
@@ -953,272 +3308,965 @@
         function showApp() {
           el.loginView.classList.add("hidden");
           el.appView.classList.remove("hidden");
+          el.bottomNav.classList.remove("hidden");
+          setTab(state.activeTab);
           updatePushUI();
         }
 
         function renderSummary(count) {
           if (!count || count < 1) {
-            el.summaryStrip.classList.add("hidden");
+            el.summaryPill.classList.add("hidden");
+            el.summaryPill.textContent = "";
             return;
           }
-          const word = count === 1 ? "categoría desbloqueada" : "categorías desbloqueadas";
-          el.summaryText.innerHTML =
-            "<strong>" + count + " " + word + "</strong> en vuestro álbum";
-          el.summaryStrip.classList.remove("hidden");
+          const word =
+            count === 1 ? "categoría desbloqueada" : "categorías desbloqueadas";
+          el.summaryPill.textContent = count + " " + word;
+          el.summaryPill.classList.remove("hidden");
         }
 
-        function renderPistas() {
-          const list = state.pistas || [];
+        /* ---------- Renderizado del Camino SVG (abajo -> arriba) ---------- */
+        function renderTrail(justUnlockedDia) {
+          const list = sortPistasNewestFirst(state.pistas);
+          state.pistas = list;
+
           const countDone = list.filter((p) => p.encontrada).length;
           renderSummary(countDone);
 
           if (!list.length) {
-            el.container.innerHTML =
+            el.trailContainer.innerHTML =
               '<div class="card empty-state">' +
               "<h2>Todavía no hay pistas abiertas</h2>" +
-              "<p>Cuando llegue la primera sorpresa, aparecerá aquí mismo.</p>" +
+              "<p>Cuando llegue la primera sorpresa, aparecerá en este camino.</p>" +
               "</div>";
             return;
           }
 
-          el.container.innerHTML = list
-            .map((p) => {
+          const W = 360;
+          const TOP_Y = 122;
+          const STEP_Y = 148;
+          const BOTTOM_PAD = 88;
+          const totalH =
+            TOP_Y + Math.max(0, list.length - 1) * STEP_Y + BOTTOM_PAD;
+
+          const coords = list.map((p, i) => {
+            const bottomIdx = list.length - 1 - i;
+            let x = 180;
+            if (bottomIdx > 0) {
+              x = bottomIdx % 2 === 1 ? 252 : 108;
+            }
+            const y = TOP_Y + i * STEP_Y;
+            return { x, y, p };
+          });
+
+          const first = coords[0];
+          const topX = first.x > 180 ? 142 : first.x < 180 ? 218 : 180;
+          const futurePath =
+            "M " +
+            topX +
+            " 12 C " +
+            topX +
+            " 64, " +
+            first.x +
+            " 68, " +
+            first.x +
+            " " +
+            first.y;
+
+          const segPaths = [];
+          for (let i = 0; i < coords.length - 1; i++) {
+            const a = coords[i];
+            const b = coords[i + 1];
+            const midY = (a.y + b.y) / 2;
+            const d =
+              "M " +
+              a.x +
+              " " +
+              a.y +
+              " C " +
+              a.x +
+              " " +
+              midY +
+              ", " +
+              b.x +
+              " " +
+              midY +
+              ", " +
+              b.x +
+              " " +
+              b.y;
+            const bothUnlocked = Boolean(a.p.encontrada && b.p.encontrada);
+            segPaths.push({ d, bothUnlocked });
+          }
+
+          const svgParts = [
+            '<svg class="trail-svg" viewBox="0 0 ' +
+              W +
+              " " +
+              totalH +
+              '" preserveAspectRatio="none" aria-hidden="true">',
+            "<defs>",
+            '<linearGradient id="trailFutureGrad" x1="0" y1="0" x2="0" y2="1">',
+            '<stop offset="0%" stop-color="#c06b4e" stop-opacity="0" />',
+            '<stop offset="100%" stop-color="#c06b4e" stop-opacity="0.55" />',
+            "</linearGradient>",
+            "</defs>",
+            '<path d="' +
+              futurePath +
+              '" fill="none" stroke="url(#trailFutureGrad)" stroke-width="5" stroke-dasharray="2 12" stroke-linecap="round" vector-effect="non-scaling-stroke" />',
+          ];
+
+          segPaths.forEach((seg) => {
+            svgParts.push(
+              '<path d="' +
+                seg.d +
+                '" fill="none" stroke="#e9dccb" stroke-width="14" stroke-linecap="round" vector-effect="non-scaling-stroke" />'
+            );
+            if (seg.bothUnlocked) {
+              svgParts.push(
+                '<path d="' +
+                  seg.d +
+                  '" fill="none" stroke="#c8a054" stroke-width="5" stroke-linecap="round" vector-effect="non-scaling-stroke" />'
+              );
+            } else {
+              svgParts.push(
+                '<path d="' +
+                  seg.d +
+                  '" fill="none" stroke="#c06b4e" stroke-opacity="0.65" stroke-width="4" stroke-dasharray="2 11" stroke-linecap="round" vector-effect="non-scaling-stroke" />'
+              );
+            }
+          });
+
+          svgParts.push("</svg>");
+
+          const nodesHtml = coords
+            .map(({ x, y, p }) => {
               const diaEsc = esc(p.dia);
-              const fechaTxt = formatFechaEs(p.fecha);
+              const leftPct = ((x / W) * 100).toFixed(3);
+              const topPx = y - 39;
 
               if (!p.encontrada) {
                 return (
-                  '<article class="card" data-dia="' +
+                  '<button type="button" class="trail-node is-pending" data-dia="' +
                   diaEsc +
-                  '">' +
-                  '<div class="pista-top">' +
-                  '<span class="badge badge-pending">Pista ' +
+                  '" style="left:' +
+                  leftPct +
+                  "%;top:" +
+                  topPx +
+                  'px" aria-label="Parada ' +
+                  diaEsc +
+                  ' pendiente">' +
+                  '<span class="node-disc-wrap">' +
+                  '<span class="node-seal">' +
                   diaEsc +
                   "</span>" +
-                  '<span class="date-label">' +
-                  esc(fechaTxt) +
                   "</span>" +
-                  "</div>" +
-                  '<p class="clue-text">' +
-                  esc(p.pista_web) +
-                  "</p>" +
-                  '<form class="unlock-form" data-dia="' +
-                  diaEsc +
-                  '">' +
-                  '<input class="input code-input" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="••••" aria-label="Código de 4 cifras" required />' +
-                  '<button class="btn btn-primary" type="submit">Desbloquear</button>' +
-                  "</form>" +
-                  '<div class="feedback error hidden" data-feedback="' +
-                  diaEsc +
-                  '"></div>' +
-                  "</article>"
+                  "</button>"
                 );
               }
 
-              const numFotos = Number(p.num_fotos || 0);
-              let galleryHtml = "";
-              if (numFotos > 0) {
-                const slots = [];
-                for (let i = 0; i < numFotos; i++) {
-                  slots.push(
-                    '<button type="button" class="photo-slot" data-dia="' +
-                      diaEsc +
-                      '" data-idx="' +
-                      i +
-                      '" data-total="' +
-                      numFotos +
-                      '" data-title="' +
-                      esc(p.categoria_nombre || "Día " + p.dia) +
-                      '" aria-label="Abrir foto ' +
-                      (i + 1) +
-                      '">' +
-                      '<span class="photo-status">Cargando…</span>' +
-                      "</button>"
-                  );
-                }
-                galleryHtml =
-                  '<div class="gallery ' +
-                  (numFotos === 1 ? "single" : "") +
-                  '">' +
-                  slots.join("") +
-                  "</div>";
-              }
+              const isFresh =
+                justUnlockedDia !== undefined &&
+                justUnlockedDia !== null &&
+                String(justUnlockedDia) === String(p.dia);
+              const cachedUrl = state.photoCacheMem[String(p.dia) + ":0"];
+              const innerImg = cachedUrl
+                ? '<img src="' +
+                  esc(cachedUrl) +
+                  '" alt="' +
+                  esc(p.categoria_nombre || "Recuerdo " + p.dia) +
+                  '" />'
+                : '<span aria-hidden="true">✦</span>';
 
               return (
-                '<article class="card" data-dia="' +
+                '<button type="button" class="trail-node is-done' +
+                (isFresh ? " just-unlocked" : "") +
+                '" data-dia="' +
+                diaEsc +
+                '" style="left:' +
+                leftPct +
+                "%;top:" +
+                topPx +
+                'px" aria-label="Parada ' +
+                diaEsc +
+                ": " +
+                esc(p.categoria_nombre || "Recuerdo desbloqueado") +
+                '">' +
+                '<span class="node-disc-wrap">' +
+                '<span class="node-medallion">' +
+                '<span class="node-photo-ring" data-thumb-dia="' +
                 diaEsc +
                 '">' +
-                '<div class="pista-top">' +
-                '<span class="badge badge-done">✦ Día ' +
+                innerImg +
+                "</span>" +
+                "</span>" +
+                '<span class="node-number-badge">' +
                 diaEsc +
                 "</span>" +
-                '<span class="date-label">' +
-                esc(fechaTxt) +
                 "</span>" +
-                "</div>" +
-                '<h2 class="category-title">' +
-                esc(p.categoria_nombre || "Recuerdo desbloqueado") +
-                "</h2>" +
-                (p.mensaje_bonus
-                  ? '<div class="bonus-box">' + esc(p.mensaje_bonus) + "</div>"
-                  : "") +
-                (p.pista_web
-                  ? '<p class="clue-text" style="font-size:0.93rem;color:#6c5a50;margin-bottom:10px">' +
-                    esc(p.pista_web) +
-                    "</p>"
-                  : "") +
-                galleryHtml +
-                "</article>"
+                '<span class="node-caption">' +
+                esc(p.categoria_nombre || "Parada " + p.dia) +
+                "</span>" +
+                "</button>"
               );
             })
             .join("");
 
-          // Listeners de desbloqueo
-          el.container
-            .querySelectorAll(".unlock-form")
-            .forEach((form) => {
-              form.addEventListener("submit", handleUnlockSubmit);
+          el.trailContainer.innerHTML =
+            '<div class="trail-canvas" style="height:' +
+            totalH +
+            'px">' +
+            svgParts.join("") +
+            '<div class="trail-nodes">' +
+            nodesHtml +
+            "</div>" +
+            "</div>";
+
+          el.trailContainer
+            .querySelectorAll(".trail-node")
+            .forEach((btn) => {
+              btn.addEventListener("click", () => {
+                openNodeSheet(btn.getAttribute("data-dia"));
+              });
             });
 
-          // Listeners de visor
-          el.container.querySelectorAll(".photo-slot").forEach((btn) => {
-            btn.addEventListener("click", function () {
-              const dia = btn.getAttribute("data-dia");
-              const idx = Number(btn.getAttribute("data-idx"));
-              const total = Number(btn.getAttribute("data-total"));
-              const title = btn.getAttribute("data-title") || "";
-              openLightbox(dia, idx, total, title);
+          loadTrailThumbnails(list);
+        }
+
+        function setTrailThumb(dia, dataUrl) {
+          const ring = el.trailContainer.querySelector(
+            '[data-thumb-dia="' + CSS.escape(String(dia)) + '"]'
+          );
+          if (!ring) return;
+          const img = document.createElement("img");
+          img.src = dataUrl;
+          img.alt = "Miniatura parada " + dia;
+          ring.innerHTML = "";
+          ring.appendChild(img);
+        }
+
+        async function loadTrailThumbnails(list) {
+          const runId = ++state.thumbLoadingRun;
+          const unlocked = (list || []).filter(
+            (p) => p.encontrada && Number(p.num_fotos) > 0
+          );
+
+          for (let i = 0; i < unlocked.length; i++) {
+            if (runId !== state.thumbLoadingRun) return;
+            const p = unlocked[i];
+            const res = await fetchPhotoOnce(p, 0);
+            if (runId !== state.thumbLoadingRun) return;
+            if (res.ok && res.dataUrl) {
+              syncLoadedPhotoInDom(String(p.dia), 0, res.dataUrl);
+            } else if (res.error === "unauthorized") {
+              forceLogout("La contraseña cambió o no es válida.");
+              return;
+            }
+          }
+        }
+
+        /* ---------- Vista Álbum completo y Favoritas ---------- */
+        function renderAlbum() {
+          const unlocked = getUnlockedWithPhotos();
+          const allEntries = getUnlockedPhotoEntries();
+
+          if (!allEntries.length) {
+            el.albumChips.classList.add("hidden");
+            el.albumChips.innerHTML = "";
+            el.albumActions.classList.add("hidden");
+            el.albumShareRow.classList.add("hidden");
+            setShareStatusEl(el.albumShareStatus, "");
+            el.albumContent.innerHTML =
+              '<div class="card empty-state">' +
+              '<div class="empty-icon" aria-hidden="true">' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+              '<rect x="3" y="4" width="18" height="16" rx="3" />' +
+              '<circle cx="8.5" cy="9.5" r="1.5" />' +
+              '<path d="M21 15l-4.5-4.5L7 20" />' +
+              "</svg>" +
+              "</div>" +
+              "<h2>Vuestro álbum empieza aquí</h2>" +
+              "<p>Cuando desbloqueéis la primera parada del camino, sus fotos aparecerán reunidas aquí.</p>" +
+              "</div>";
+            return;
+          }
+
+          if (state.albumFilter.indexOf("dia:") === 0) {
+            const targetDia = state.albumFilter.slice(4);
+            const stillExists = unlocked.some(
+              (p) => String(p.dia) === targetDia
+            );
+            if (!stillExists) state.albumFilter = "all";
+          }
+
+          const favCount = allEntries.filter((e) =>
+            state.favorites.has(e.key)
+          ).length;
+
+          const chips = [
+            '<button type="button" role="tab" class="chip-btn' +
+              (state.albumFilter === "all" ? " active" : "") +
+              '" data-filter="all" aria-selected="' +
+              (state.albumFilter === "all" ? "true" : "false") +
+              '">' +
+              'Todas <span class="chip-count">' +
+              allEntries.length +
+              "</span></button>",
+            '<button type="button" role="tab" class="chip-btn is-fav-chip' +
+              (state.albumFilter === "favs" ? " active" : "") +
+              '" data-filter="favs" aria-selected="' +
+              (state.albumFilter === "favs" ? "true" : "false") +
+              '">' +
+              HEART_SVG.replace(
+                "<svg ",
+                '<svg fill="currentColor" stroke="currentColor" stroke-width="1.5" '
+              ) +
+              'Favoritas <span id="fav-chip-count" class="chip-count">' +
+              favCount +
+              "</span></button>",
+          ];
+
+          unlocked.forEach((p) => {
+            const fVal = "dia:" + String(p.dia);
+            const active = state.albumFilter === fVal;
+            const label = p.categoria_nombre || "Parada " + p.dia;
+            chips.push(
+              '<button type="button" role="tab" class="chip-btn' +
+                (active ? " active" : "") +
+                '" data-filter="' +
+                esc(fVal) +
+                '" aria-selected="' +
+                (active ? "true" : "false") +
+                '">' +
+                esc(label) +
+                "</button>"
+            );
+          });
+
+          el.albumChips.innerHTML = chips.join("");
+          el.albumChips.classList.remove("hidden");
+
+          el.albumChips.querySelectorAll(".chip-btn").forEach((chip) => {
+            chip.addEventListener("click", () => {
+              const f = chip.getAttribute("data-filter") || "all";
+              if (state.albumFilter === f) return;
+              state.albumFilter = f;
+              resetShareReadyState();
+              setShareStatusEl(el.albumShareStatus, "");
+              renderAlbum();
+              try {
+                const activeEl = el.albumChips.querySelector(
+                  '.chip-btn[data-filter="' + CSS.escape(f) + '"]'
+                );
+                if (activeEl && activeEl.scrollIntoView) {
+                  activeEl.scrollIntoView({
+                    behavior: prefersReducedMotion() ? "auto" : "smooth",
+                    inline: "center",
+                    block: "nearest",
+                  });
+                }
+              } catch (e) {}
             });
           });
 
-          // Cargar fotos una a una de las categorías desbloqueadas
-          list
-            .filter((p) => p.encontrada && Number(p.num_fotos) > 0)
-            .forEach((p) => loadPhotosForDay(p));
+          const activePool = getAlbumFilteredEntries().items;
+          el.albumActions.classList.toggle("hidden", activePool.length < 2);
+          updateAlbumShareButtonUI();
+
+          let html = "";
+          if (state.albumFilter === "all") {
+            html = unlocked
+              .map((p) => {
+                const total = Number(p.num_fotos || 0);
+                const tiles = [];
+                for (let i = 0; i < total; i++) {
+                  tiles.push(buildPhotoTileHtml(p, i));
+                }
+                const countTxt = total === 1 ? "1 foto" : total + " fotos";
+                return (
+                  '<section class="album-section">' +
+                  '<div class="album-cat-header">' +
+                  '<div class="album-cat-title-wrap">' +
+                  '<span class="album-cat-badge">✦ ' +
+                  esc(p.dia) +
+                  "</span>" +
+                  '<h2 class="album-cat-title">' +
+                  esc(p.categoria_nombre || "Parada " + p.dia) +
+                  "</h2>" +
+                  "</div>" +
+                  '<span class="album-cat-count">' +
+                  countTxt +
+                  "</span>" +
+                  "</div>" +
+                  '<div class="album-grid">' +
+                  tiles.join("") +
+                  "</div>" +
+                  "</section>"
+                );
+              })
+              .join("");
+          } else if (state.albumFilter === "favs") {
+            if (!activePool.length) {
+              html =
+                '<div class="card empty-state">' +
+                '<div class="empty-icon" style="color:var(--heart)" aria-hidden="true">' +
+                HEART_SVG.replace(
+                  "<svg ",
+                  '<svg fill="none" stroke="currentColor" stroke-width="2" '
+                ) +
+                "</div>" +
+                "<h2>Todavía no hay favoritas</h2>" +
+                "<p>Toca el corazón en cualquier foto del camino o del álbum para guardarla aquí.</p>" +
+                "</div>";
+            } else {
+              html =
+                '<div class="album-grid">' +
+                activePool
+                  .map((e) => buildPhotoTileHtml(e.pista, e.idx))
+                  .join("") +
+                "</div>";
+            }
+          } else {
+            const targetDia = state.albumFilter.slice(4);
+            const p = unlocked.find((item) => String(item.dia) === targetDia);
+            if (p) {
+              const total = Number(p.num_fotos || 0);
+              const tiles = [];
+              for (let i = 0; i < total; i++) {
+                tiles.push(buildPhotoTileHtml(p, i));
+              }
+              const countTxt = total === 1 ? "1 foto" : total + " fotos";
+              html =
+                '<section class="album-section">' +
+                '<div class="album-cat-header">' +
+                '<div class="album-cat-title-wrap">' +
+                '<span class="album-cat-badge">✦ ' +
+                esc(p.dia) +
+                "</span>" +
+                '<h2 class="album-cat-title">' +
+                esc(p.categoria_nombre || "Parada " + p.dia) +
+                "</h2>" +
+                "</div>" +
+                '<span class="album-cat-count">' +
+                countTxt +
+                "</span>" +
+                "</div>" +
+                (p.mensaje_bonus
+                  ? '<div class="bonus-box">' + esc(p.mensaje_bonus) + "</div>"
+                  : "") +
+                '<div class="album-grid detail-grid' +
+                (total === 1 ? " single" : "") +
+                '">' +
+                tiles.join("") +
+                "</div>" +
+                "</section>";
+            }
+          }
+
+          el.albumContent.innerHTML = html;
+          bindPhotoTiles(el.albumContent, "album");
+          loadPhotosForAlbum();
         }
 
-        async function loadPhotosForDay(p) {
-          const dia = String(p.dia);
-          const total = Number(p.num_fotos || 0);
-          const version = String(p.fotos_version || "");
-          await idbPruneDay(dia, total, version);
+        async function loadPhotosForAlbum() {
+          const runId = ++state.albumLoadingRun;
+          const slots = Array.from(
+            el.albumContent.querySelectorAll(".photo-slot")
+          );
+          if (!slots.length) return;
 
-          for (let idx = 0; idx < total; idx++) {
-            const slot = el.container.querySelector(
-              '.photo-slot[data-dia="' +
-                CSS.escape(dia) +
-                '"][data-idx="' +
-                idx +
-                '"]'
+          const pruned = new Set();
+          for (let i = 0; i < slots.length; i++) {
+            if (runId !== state.albumLoadingRun) return;
+            const slot = slots[i];
+            if (!document.body.contains(slot)) continue;
+
+            const dia = slot.getAttribute("data-dia");
+            const idx = Number(slot.getAttribute("data-idx"));
+            const p = (state.pistas || []).find(
+              (item) => String(item.dia) === String(dia)
             );
-            if (!slot) continue;
+            if (!p || !p.encontrada) continue;
 
-            const cached = await idbGetPhoto(dia, idx, version);
-            if (cached) {
-              state.photoCacheMem[dia + ":" + idx] = cached;
-              renderSlotImg(slot, cached, idx);
+            if (!pruned.has(String(dia))) {
+              pruned.add(String(dia));
+              await idbPruneDay(
+                String(dia),
+                Number(p.num_fotos || 0),
+                String(p.fotos_version || "")
+              );
+              if (runId !== state.albumLoadingRun) return;
+            }
+
+            if (state.photoCacheMem[dia + ":" + idx]) {
+              if (!slot.querySelector("img")) {
+                renderSlotImg(slot, state.photoCacheMem[dia + ":" + idx], idx);
+              }
               continue;
             }
 
-            try {
-              const data = await apiPost({
-                action: "foto",
-                dia: dia,
-                idx: idx,
-              });
-              if (!data.ok) {
-                if (data.error === "unauthorized") {
-                  forceLogout("La contraseña cambió o no es válida.");
-                  return;
-                }
-                renderSlotError(slot, "Toca para reintentar", p, idx);
-                continue;
-              }
-              state.photoCacheMem[dia + ":" + idx] = data.dataUrl;
-              await idbPutPhoto(
-                dia,
-                idx,
-                data.fotos_version || version,
-                data.dataUrl
+            const res = await fetchPhotoOnce(p, idx);
+            if (runId !== state.albumLoadingRun) return;
+            if (!document.body.contains(slot)) continue;
+
+            if (res.ok && res.dataUrl) {
+              syncLoadedPhotoInDom(String(p.dia), idx, res.dataUrl);
+            } else if (res.error === "unauthorized") {
+              forceLogout("La contraseña cambió o no es válida.");
+              return;
+            } else {
+              renderSlotError(
+                slot,
+                res.error === "network" ? "Sin conexión · Toca" : "Reintentar"
               );
-              renderSlotImg(slot, data.dataUrl, idx);
-            } catch (err) {
-              renderSlotError(slot, "Sin conexión", p, idx);
             }
           }
         }
 
-        function renderSlotImg(slot, dataUrl, idx) {
-          const img = document.createElement("img");
-          img.src = dataUrl;
-          img.alt = "Foto " + (idx + 1);
-          img.loading = "lazy";
-          slot.innerHTML = "";
-          slot.appendChild(img);
+        /* ---------- Bottom sheet animado + arrastre para cerrar ---------- */
+        function openNodeSheet(dia) {
+          const p = (state.pistas || []).find(
+            (item) => String(item.dia) === String(dia)
+          );
+          if (!p) return;
+
+          if (state.sheetCloseTimer) {
+            clearTimeout(state.sheetCloseTimer);
+            state.sheetCloseTimer = null;
+          }
+
+          state.activeDia = String(p.dia);
+          renderSheetContent(p, false);
+          el.sheetPanel.scrollTop = 0;
+          el.sheetPanel.style.transform = "";
+          el.nodeSheet.style.background = "";
+          el.nodeSheet.classList.remove("hidden");
+          document.body.classList.add("sheet-open");
+
+          if (prefersReducedMotion()) {
+            el.nodeSheet.classList.add("is-open");
+          } else {
+            void el.nodeSheet.offsetWidth;
+            el.nodeSheet.classList.add("is-open");
+          }
         }
 
-        function renderSlotError(slot, msg, p, idx) {
-          slot.innerHTML =
-            '<span class="photo-status">' + esc(msg) + "</span>";
-          slot.onclick = function () {
-            slot.innerHTML = '<span class="photo-status">Cargando…</span>';
-            loadSinglePhoto(p, idx, slot);
+        function closeSheet(immediate) {
+          if (state.sheetCloseTimer) {
+            clearTimeout(state.sheetCloseTimer);
+            state.sheetCloseTimer = null;
+          }
+          state.sheetLoadingRun++;
+          state.activeDia = null;
+          el.sheetPanel.classList.remove("is-dragging");
+          el.nodeSheet.style.background = "";
+          el.nodeSheet.classList.remove("is-open");
+          el.sheetPanel.style.transform = "";
+          document.body.classList.remove("sheet-open");
+
+          if (immediate || prefersReducedMotion()) {
+            el.nodeSheet.classList.add("hidden");
+            return;
+          }
+
+          state.sheetCloseTimer = setTimeout(() => {
+            if (!state.activeDia) {
+              el.nodeSheet.classList.add("hidden");
+            }
+            state.sheetCloseTimer = null;
+          }, 340);
+        }
+
+        (function setupSheetDrag() {
+          let dragging = false;
+          let startY = 0;
+          let startTime = 0;
+          let currentDelta = 0;
+
+          el.sheetGrabArea.addEventListener(
+            "touchstart",
+            function (ev) {
+              if (ev.target.closest(".sheet-close")) return;
+              if (!ev.touches || ev.touches.length !== 1) return;
+              dragging = true;
+              startY = ev.touches[0].clientY;
+              startTime = Date.now();
+              currentDelta = 0;
+              el.sheetPanel.classList.add("is-dragging");
+            },
+            { passive: true }
+          );
+
+          el.sheetGrabArea.addEventListener(
+            "touchmove",
+            function (ev) {
+              if (!dragging || !ev.touches || ev.touches.length !== 1) return;
+              const delta = ev.touches[0].clientY - startY;
+              if (delta <= 0) {
+                currentDelta = 0;
+                el.sheetPanel.style.transform = "translateY(0px)";
+                el.nodeSheet.style.background = "";
+                return;
+              }
+              ev.preventDefault();
+              currentDelta = delta;
+              el.sheetPanel.style.transform = "translateY(" + delta + "px)";
+              const ratio = Math.max(0, 1 - delta / 320);
+              el.nodeSheet.style.background =
+                "rgba(42, 30, 23, " + (0.48 * ratio).toFixed(3) + ")";
+            },
+            { passive: false }
+          );
+
+          function finishDrag() {
+            if (!dragging) return;
+            dragging = false;
+            const velocity =
+              currentDelta / Math.max(1, Date.now() - startTime);
+            const shouldClose =
+              currentDelta > 90 || (currentDelta > 45 && velocity > 0.45);
+            el.sheetPanel.classList.remove("is-dragging");
+            el.nodeSheet.style.background = "";
+            el.sheetPanel.style.transform = "";
+            if (shouldClose) {
+              closeSheet(false);
+            }
+          }
+
+          el.sheetGrabArea.addEventListener("touchend", finishDrag, {
+            passive: true,
+          });
+          el.sheetGrabArea.addEventListener("touchcancel", finishDrag, {
+            passive: true,
+          });
+
+          el.nodeSheet.addEventListener(
+            "touchmove",
+            function (ev) {
+              if (ev.target === el.nodeSheet) ev.preventDefault();
+            },
+            { passive: false }
+          );
+        })();
+
+        el.sheetClose.addEventListener("click", () => closeSheet(false));
+        el.nodeSheet.addEventListener("click", function (ev) {
+          if (ev.target === el.nodeSheet) closeSheet(false);
+        });
+
+        /* ---------- Renderizado del contenido de la hoja ---------- */
+        function renderSheetContent(p, justUnlocked) {
+          const diaEsc = esc(p.dia);
+          const fechaTxt = formatFechaEs(p.fecha);
+
+          if (!p.encontrada) {
+            el.sheetMeta.innerHTML =
+              '<span class="badge badge-pending">' +
+              diaEsc +
+              "</span>" +
+              (fechaTxt
+                ? ' <span class="date-label">' + esc(fechaTxt) + "</span>"
+                : "");
+
+            el.sheetBody.innerHTML =
+              '<div class="clue-sheet-card">' +
+              '<p class="clue-text">' +
+              esc(p.pista_web) +
+              "</p>" +
+              "</div>" +
+              '<form class="unlock-form" data-dia="' +
+              diaEsc +
+              '" autocomplete="off">' +
+              '<p class="code-section-label">Introduce el código de 4 cifras</p>' +
+              '<div class="code-boxes" data-boxes="' +
+              diaEsc +
+              '">' +
+              '<input class="code-digit" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" aria-label="Cifra 1" autocomplete="off" />' +
+              '<input class="code-digit" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" aria-label="Cifra 2" autocomplete="off" />' +
+              '<input class="code-digit" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" aria-label="Cifra 3" autocomplete="off" />' +
+              '<input class="code-digit" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" aria-label="Cifra 4" autocomplete="off" />' +
+              "</div>" +
+              '<button class="btn btn-primary" type="submit">Desbloquear</button>' +
+              "</form>" +
+              '<div class="feedback error hidden" data-feedback="' +
+              diaEsc +
+              '"></div>';
+
+            const form = el.sheetBody.querySelector(".unlock-form");
+            if (form) setupCodeForm(form);
+            return;
+          }
+
+          el.sheetMeta.innerHTML =
+            '<span class="badge badge-done">✦ ' +
+            diaEsc +
+            "</span>" +
+            (fechaTxt
+              ? ' <span class="date-label">' + esc(fechaTxt) + "</span>"
+              : "");
+
+          const numFotos = Number(p.num_fotos || 0);
+          let galleryHtml = "";
+          if (numFotos > 0) {
+            const tiles = [];
+            for (let i = 0; i < numFotos; i++) {
+              tiles.push(buildPhotoTileHtml(p, i));
+            }
+            const sheetShareLabel = formatShareButtonLabel(numFotos);
+            galleryHtml =
+              '<div class="share-row sheet-share-row' +
+              (justUnlocked ? " reveal-stagger delay-2" : "") +
+              '">' +
+              '<button type="button" id="sheet-share-btn" class="share-action-btn">' +
+              SHARE_SVG +
+              '<span id="sheet-share-label">' +
+              esc(sheetShareLabel) +
+              "</span></button>" +
+              '<div id="sheet-share-status" class="share-status hidden" aria-live="polite"></div>' +
+              "</div>" +
+              '<div class="gallery ' +
+              (numFotos === 1 ? "single" : "") +
+              (justUnlocked ? " reveal-stagger delay-2" : "") +
+              '">' +
+              tiles.join("") +
+              "</div>";
+          }
+
+          const bannerHtml = justUnlocked
+            ? '<div class="unlock-celebration">' +
+              '<span class="unlock-celebration-star" aria-hidden="true">✦</span>' +
+              "<span>¡Categoría desbloqueada!</span>" +
+              "</div>"
+            : "";
+
+          const titleClass = justUnlocked
+            ? "category-title reveal-stagger"
+            : "category-title";
+          const bonusClass = justUnlocked
+            ? "bonus-box reveal-stagger delay-1"
+            : "bonus-box";
+
+          el.sheetBody.innerHTML =
+            bannerHtml +
+            '<h2 class="' +
+            titleClass +
+            '">' +
+            esc(p.categoria_nombre || "Recuerdo desbloqueado") +
+            "</h2>" +
+            (p.mensaje_bonus
+              ? '<div class="' +
+                bonusClass +
+                '">' +
+                esc(p.mensaje_bonus) +
+                "</div>"
+              : "") +
+            (p.pista_web
+              ? '<details class="clue-recap' +
+                (justUnlocked ? " reveal-stagger delay-1" : "") +
+                '"><summary>Ver la pista original</summary><p>' +
+                esc(p.pista_web) +
+                "</p></details>"
+              : "") +
+            galleryHtml;
+
+          bindPhotoTiles(el.sheetBody, "sheet");
+
+          if (numFotos > 0) {
+            const sheetShareBtn = document.getElementById("sheet-share-btn");
+            const sheetShareLabelEl = document.getElementById("sheet-share-label");
+            const sheetShareStatusEl = document.getElementById("sheet-share-status");
+            if (sheetShareBtn) {
+              sheetShareBtn.addEventListener("click", function () {
+                const entries = buildCategoryPhotoEntries(p);
+                handleBatchShareTap(
+                  "sheet:" + String(p.dia),
+                  entries,
+                  sheetShareBtn,
+                  sheetShareLabelEl,
+                  sheetShareStatusEl
+                );
+              });
+            }
+            loadPhotosForDay(p);
+          }
+        }
+
+        /* ---------- 4 casillas numéricas con auto-envío ---------- */
+        function getCodeValue(form) {
+          return Array.from(form.querySelectorAll(".code-digit"))
+            .map((inp) => String(inp.value || "").replace(/\D/g, ""))
+            .join("");
+        }
+
+        function syncFilledClasses(digits) {
+          digits.forEach((inp) => {
+            inp.classList.toggle("is-filled", inp.value !== "");
+          });
+        }
+
+        function setupCodeForm(form) {
+          const digits = Array.from(form.querySelectorAll(".code-digit"));
+          const prevValues = digits.map(() => "");
+
+          function fillFrom(start, str) {
+            for (let i = 0; i < str.length && start + i < 4; i++) {
+              digits[start + i].value = str[i];
+              prevValues[start + i] = str[i];
+            }
+            const nextIdx = Math.min(3, start + str.length);
+            digits[nextIdx].focus();
+            syncFilledClasses(digits);
+          }
+
+          digits.forEach((inp, idx) => {
+            inp.addEventListener("focus", function () {
+              setTimeout(() => {
+                try {
+                  inp.select();
+                } catch (e) {}
+              }, 0);
+            });
+
+            inp.addEventListener("paste", function (ev) {
+              ev.preventDefault();
+              if (
+                form.dataset.submitting === "1" ||
+                form.dataset.cooldown === "1"
+              ) {
+                return;
+              }
+              const text =
+                (ev.clipboardData || window.clipboardData).getData("text") ||
+                "";
+              const pasted = text.replace(/\D/g, "");
+              if (!pasted) return;
+              const start = pasted.length >= 4 ? 0 : idx;
+              fillFrom(start, pasted);
+              if (getCodeValue(form).length === 4) {
+                submitUnlockForm(form);
+              }
+            });
+
+            inp.addEventListener("input", function (ev) {
+              if (
+                form.dataset.submitting === "1" ||
+                form.dataset.cooldown === "1"
+              ) {
+                inp.value = prevValues[idx];
+                return;
+              }
+
+              const evData =
+                typeof ev.data === "string"
+                  ? ev.data.replace(/\D/g, "")
+                  : "";
+              const raw = String(inp.value || "").replace(/\D/g, "");
+
+              if (!raw) {
+                inp.value = "";
+                prevValues[idx] = "";
+                syncFilledClasses(digits);
+                return;
+              }
+
+              if (evData.length > 1) {
+                const start = evData.length >= 4 ? 0 : idx;
+                fillFrom(start, evData);
+              } else if (evData.length === 1) {
+                inp.value = evData;
+                prevValues[idx] = evData;
+                syncFilledClasses(digits);
+                if (idx < 3) digits[idx + 1].focus();
+              } else if (
+                ev.inputType === "deleteContentBackward" ||
+                ev.inputType === "deleteContentForward"
+              ) {
+                const kept = raw.slice(0, 1);
+                inp.value = kept;
+                prevValues[idx] = kept;
+                syncFilledClasses(digits);
+              } else if (raw.length >= 4) {
+                fillFrom(0, raw);
+              } else {
+                const single = raw.slice(-1);
+                const changed = single !== prevValues[idx];
+                inp.value = single;
+                prevValues[idx] = single;
+                syncFilledClasses(digits);
+                if (changed && idx < 3) digits[idx + 1].focus();
+              }
+
+              if (getCodeValue(form).length === 4) {
+                submitUnlockForm(form);
+              }
+            });
+
+            inp.addEventListener("keydown", function (ev) {
+              if (ev.key === "Backspace" && !inp.value && idx > 0) {
+                ev.preventDefault();
+                digits[idx - 1].value = "";
+                prevValues[idx - 1] = "";
+                syncFilledClasses(digits);
+                digits[idx - 1].focus();
+              } else if (ev.key === "ArrowLeft" && idx > 0) {
+                ev.preventDefault();
+                digits[idx - 1].focus();
+              } else if (ev.key === "ArrowRight" && idx < 3) {
+                ev.preventDefault();
+                digits[idx + 1].focus();
+              }
+            });
+          });
+
+          form.addEventListener("submit", function (ev) {
+            ev.preventDefault();
+            submitUnlockForm(form);
+          });
+
+          form.__resetDigits = function () {
+            digits.forEach((d, i) => {
+              d.value = "";
+              prevValues[i] = "";
+              d.disabled = false;
+            });
+            syncFilledClasses(digits);
           };
         }
 
-        async function loadSinglePhoto(p, idx, slot) {
-          const dia = String(p.dia);
-          const version = String(p.fotos_version || "");
-          try {
-            const data = await apiPost({
-              action: "foto",
-              dia: dia,
-              idx: idx,
-            });
-            if (data.ok) {
-              state.photoCacheMem[dia + ":" + idx] = data.dataUrl;
-              await idbPutPhoto(
-                dia,
-                idx,
-                data.fotos_version || version,
-                data.dataUrl
-              );
-              renderSlotImg(slot, data.dataUrl, idx);
-              slot.onclick = function () {
-                openLightbox(
-                  dia,
-                  idx,
-                  Number(p.num_fotos || 0),
-                  p.categoria_nombre || "Día " + dia
-                );
-              };
-            } else {
-              renderSlotError(slot, "Reintentar", p, idx);
-            }
-          } catch (e) {
-            renderSlotError(slot, "Sin conexión", p, idx);
+        async function submitUnlockForm(form) {
+          if (
+            form.dataset.submitting === "1" ||
+            form.dataset.cooldown === "1"
+          ) {
+            return;
           }
-        }
 
-        async function handleUnlockSubmit(ev) {
-          ev.preventDefault();
-          const form = ev.currentTarget;
           const dia = form.getAttribute("data-dia");
-          const input = form.querySelector(".code-input");
+          const digits = Array.from(form.querySelectorAll(".code-digit"));
+          const boxesWrap = form.querySelector(".code-boxes");
           const btn = form.querySelector("button[type='submit']");
-          const fb = el.container.querySelector(
+          const fb = el.sheetBody.querySelector(
             '[data-feedback="' + CSS.escape(dia) + '"]'
           );
 
-          const codigo = String(input.value || "").trim();
+          const codigo = getCodeValue(form);
           if (!/^\d{4}$/.test(codigo)) {
             showError(fb, "Escribe las 4 cifras exactas del código.");
             return;
           }
 
           showError(fb, "");
+          form.dataset.submitting = "1";
+          digits.forEach((d) => (d.disabled = true));
           btn.disabled = true;
-          btn.textContent = "Comprobando…";
+          btn.textContent = "Comprobando código…";
+
+          if (
+            document.activeElement &&
+            typeof document.activeElement.blur === "function"
+          ) {
+            document.activeElement.blur();
+          }
 
           try {
             const data = await apiPost({
@@ -1236,12 +4284,36 @@
                 fb,
                 data.message || "Ese código no coincide, revisad el papel."
               );
-              btn.disabled = false;
-              btn.textContent = "Desbloquear";
+              if (boxesWrap && !prefersReducedMotion()) {
+                boxesWrap.classList.remove("shake");
+                void boxesWrap.offsetWidth;
+                boxesWrap.classList.add("shake");
+              }
+
+              form.dataset.submitting = "0";
+              form.dataset.cooldown = "1";
+              btn.textContent = "Revisad el código…";
+
+              setTimeout(() => {
+                if (!document.body.contains(form)) return;
+                form.dataset.cooldown = "0";
+                if (typeof form.__resetDigits === "function") {
+                  form.__resetDigits();
+                } else {
+                  digits.forEach((d) => {
+                    d.value = "";
+                    d.disabled = false;
+                  });
+                }
+                btn.disabled = false;
+                btn.textContent = "Desbloquear";
+                if (state.activeDia === String(dia)) {
+                  digits[0].focus();
+                }
+              }, 1000);
               return;
             }
 
-            // Actualizar tarjeta localmente y cargar fotos de inmediato
             const target = state.pistas.find(
               (item) => String(item.dia) === String(dia)
             );
@@ -1252,59 +4324,605 @@
               target.fecha_encontrada = data.fecha_encontrada;
               target.num_fotos = data.num_fotos;
               target.fotos_version = data.fotos_version;
+              renderTrail(dia);
+              if (state.activeTab === "album") {
+                renderAlbum();
+              }
+              if (state.activeDia === String(dia)) {
+                el.sheetPanel.scrollTop = 0;
+                renderSheetContent(target, true);
+                launchConfetti();
+              }
             }
-            renderPistas();
           } catch (err) {
             showError(fb, "Error de conexión. Inténtalo de nuevo.");
+            form.dataset.submitting = "0";
+            digits.forEach((d) => (d.disabled = false));
             btn.disabled = false;
             btn.textContent = "Desbloquear";
           }
         }
 
-        /* ---------- Lightbox ---------- */
-        function openLightbox(dia, idx, total, title) {
-          const url = state.photoCacheMem[dia + ":" + idx];
-          if (!url) return;
-          state.lightbox = { dia: String(dia), idx, total, title };
-          el.lbImg.src = url;
-          el.lbCaption.textContent =
-            title + " · " + (idx + 1) + " / " + total;
+        /* ---------- Carga secuencial de fotos dentro de la hoja ---------- */
+        async function loadPhotosForDay(p) {
+          const runId = ++state.sheetLoadingRun;
+          const dia = String(p.dia);
+          const total = Number(p.num_fotos || 0);
+          const version = String(p.fotos_version || "");
+          syncMemVersion(dia, total, version);
+          await idbPruneDay(dia, total, version);
+          if (runId !== state.sheetLoadingRun) return;
+
+          for (let idx = 0; idx < total; idx++) {
+            if (runId !== state.sheetLoadingRun) return;
+            const slot = el.sheetBody.querySelector(
+              '.photo-slot[data-dia="' +
+                CSS.escape(dia) +
+                '"][data-idx="' +
+                idx +
+                '"]'
+            );
+            if (!slot) continue;
+
+            if (state.photoCacheMem[dia + ":" + idx]) {
+              if (!slot.querySelector("img")) {
+                renderSlotImg(slot, state.photoCacheMem[dia + ":" + idx], idx);
+              }
+              if (idx === 0)
+                setTrailThumb(dia, state.photoCacheMem[dia + ":" + idx]);
+              continue;
+            }
+
+            const res = await fetchPhotoOnce(p, idx);
+            if (runId !== state.sheetLoadingRun) return;
+            if (!document.body.contains(slot)) return;
+
+            if (res.ok && res.dataUrl) {
+              syncLoadedPhotoInDom(dia, idx, res.dataUrl);
+            } else if (res.error === "unauthorized") {
+              forceLogout("La contraseña cambió o no es válida.");
+              return;
+            } else {
+              renderSlotError(
+                slot,
+                res.error === "network" ? "Sin conexión · Toca" : "Reintentar"
+              );
+            }
+          }
+        }
+
+        /* ---------- Visor mejorado (swipe, favorita, Slideshow, al azar) ---------- */
+        function clearSlideshowTimer() {
+          if (state.lightbox.slideTimer) {
+            clearTimeout(state.lightbox.slideTimer);
+            state.lightbox.slideTimer = null;
+          }
+          el.lbProgressFill.style.transition = "none";
+          el.lbProgressFill.style.transform = "scaleX(0)";
+        }
+
+        function updateLightboxPlayUI() {
+          const lb = state.lightbox;
+          const canPlay = lb.items.length > 1;
+          el.lbPlayBtn.disabled = !canPlay;
+          el.lbShuffleBtn.classList.toggle("hidden", !canPlay);
+          el.lbPlayBtn.classList.toggle("is-playing", lb.playing && canPlay);
+          el.lbPlayBtn.innerHTML = lb.playing && canPlay ? PAUSE_SVG : PLAY_SVG;
+          el.lbPlayBtn.setAttribute(
+            "aria-pressed",
+            lb.playing && canPlay ? "true" : "false"
+          );
+          el.lbPlayBtn.setAttribute(
+            "aria-label",
+            lb.playing ? "Pausar presentación" : "Iniciar presentación"
+          );
+        }
+
+        function startSlideshowCountdown() {
+          const lb = state.lightbox;
+          clearSlideshowTimer();
+          if (!lb.open || !lb.playing || lb.items.length < 2) {
+            el.lbProgress.classList.remove("is-active");
+            return;
+          }
+          el.lbProgress.classList.add("is-active");
+          if (!prefersReducedMotion()) {
+            el.lbProgressFill.style.transition = "none";
+            el.lbProgressFill.style.transform = "scaleX(0)";
+            void el.lbProgressFill.offsetWidth;
+            el.lbProgressFill.style.transition =
+              "transform " + SLIDESHOW_MS + "ms linear";
+            el.lbProgressFill.style.transform = "scaleX(1)";
+          }
+          lb.slideTimer = setTimeout(() => {
+            if (!lb.open || !lb.playing || lb.items.length < 2) return;
+            const next = (lb.idx + 1) % lb.items.length;
+            showLightboxIndex(next, "fade");
+          }, SLIDESHOW_MS);
+        }
+
+        function stopSlideshow() {
+          state.lightbox.playing = false;
+          clearSlideshowTimer();
+          el.lbProgress.classList.remove("is-active");
+          updateLightboxPlayUI();
+        }
+
+        function toggleSlideshow() {
+          const lb = state.lightbox;
+          if (!lb.open || lb.items.length < 2) return;
+          lb.playing = !lb.playing;
+          updateLightboxPlayUI();
+          if (lb.playing) {
+            if (lb.hasError) {
+              showLightboxIndex(lb.idx, "fade");
+            } else if (!lb.loading) {
+              startSlideshowCountdown();
+            }
+          } else {
+            clearSlideshowTimer();
+            el.lbProgress.classList.remove("is-active");
+          }
+        }
+
+        function preloadNextLightboxItem() {
+          const lb = state.lightbox;
+          if (!lb.open || lb.items.length < 2) return;
+          const nextItem = lb.items[(lb.idx + 1) % lb.items.length];
+          if (!nextItem || state.photoCacheMem[nextItem.key]) return;
+          fetchPhotoOnce(nextItem.pista, nextItem.idx).then((res) => {
+            if (res && res.ok && res.dataUrl) {
+              syncLoadedPhotoInDom(nextItem.dia, nextItem.idx, res.dataUrl);
+            } else if (res && res.error === "unauthorized") {
+              forceLogout("La contraseña cambió o no es válida.");
+            }
+          });
+        }
+
+        function setLightboxLoader(visible, text, isError) {
+          if (!visible) {
+            el.lbLoader.classList.add("hidden");
+            delete el.lbLoader.dataset.error;
+            return;
+          }
+          el.lbLoaderText.textContent = text || "Cargando foto…";
+          if (isError) {
+            el.lbLoader.dataset.error = "1";
+          } else {
+            delete el.lbLoader.dataset.error;
+          }
+          el.lbLoader.classList.remove("hidden");
+        }
+
+        function displayLightboxImage(dataUrl, animMode) {
+          el.lbImg.style.transition = "";
+          el.lbImg.style.transform = "";
+          el.lbImg.style.opacity = "";
+          el.lbImg.classList.remove("anim-next", "anim-prev", "anim-fade");
+          el.lbImg.src = dataUrl;
+          el.lbImg.classList.remove("hidden");
+          if (animMode && !prefersReducedMotion()) {
+            void el.lbImg.offsetWidth;
+            el.lbImg.classList.add("anim-" + animMode);
+          }
+        }
+
+        async function showLightboxIndex(targetIdx, animMode) {
+          const lb = state.lightbox;
+          if (!lb.open || !lb.items.length) return;
+          const total = lb.items.length;
+          const idx = Math.max(0, Math.min(total - 1, Number(targetIdx)));
+          lb.idx = idx;
+          lb.hasError = false;
+          const item = lb.items[idx];
+          const runId = ++lb.renderRun;
+
+          clearSlideshowTimer();
+
+          el.lbTitle.textContent = lb.multiCategory
+            ? "✦ " + item.dia + " · " + item.title
+            : item.title;
+          const fechaTxt = formatFechaEs(item.fecha);
+          el.lbSub.textContent =
+            idx + 1 + " / " + total + (fechaTxt ? " · " + fechaTxt : "");
+
           el.lbPrev.disabled = idx <= 0;
           el.lbNext.disabled = idx >= total - 1;
+          setShareStatusEl(el.lbShareStatus, "");
+          syncLightboxFavUI(false);
+          updateLightboxPlayUI();
+
+          el.lbImg.style.transition = "";
+          el.lbImg.style.transform = "";
+          el.lbImg.style.opacity = "";
+
+          const cached = state.photoCacheMem[item.key];
+          if (cached) {
+            lb.loading = false;
+            el.lbShareBtn.disabled = false;
+            setLightboxLoader(false);
+            displayLightboxImage(cached, animMode || "fade");
+            preloadNextLightboxItem();
+            if (lb.playing) startSlideshowCountdown();
+            return;
+          }
+
+          lb.loading = true;
+          el.lbShareBtn.disabled = true;
+          el.lbImg.classList.add("hidden");
+          el.lbImg.removeAttribute("src");
+          setLightboxLoader(true, "Cargando foto…", false);
+
+          const res = await fetchPhotoOnce(item.pista, item.idx);
+          if (runId !== lb.renderRun || !lb.open) return;
+          lb.loading = false;
+
+          if (res.ok && res.dataUrl) {
+            el.lbShareBtn.disabled = false;
+            syncLoadedPhotoInDom(item.dia, item.idx, res.dataUrl);
+            setLightboxLoader(false);
+            displayLightboxImage(res.dataUrl, animMode || "fade");
+            preloadNextLightboxItem();
+            if (lb.playing) startSlideshowCountdown();
+          } else if (res.error === "unauthorized") {
+            forceLogout("La contraseña cambió o no es válida.");
+          } else {
+            lb.hasError = true;
+            setLightboxLoader(
+              true,
+              res.error === "network"
+                ? "Sin conexión · Toca para reintentar"
+                : "No se pudo cargar · Toca para reintentar",
+              true
+            );
+            if (lb.playing) {
+              stopSlideshow();
+            }
+          }
+        }
+
+        function openLightbox(items, startIdx, multiCategory, autoPlay) {
+          if (!items || !items.length) return;
+          const lb = state.lightbox;
+          stopSlideshow();
+          lb.open = true;
+          lb.items = items.slice();
+          lb.multiCategory = Boolean(multiCategory);
+          lb.playing = Boolean(autoPlay && items.length > 1);
+          lb.hasError = false;
+          el.lightbox.style.background = "";
           el.lightbox.classList.remove("hidden");
+          document.body.classList.add("lightbox-open");
+          showLightboxIndex(startIdx, "fade");
+        }
+
+        function openLightboxFromScope(scope, dia, idx) {
+          let items = [];
+          let multiCategory = false;
+
+          if (scope === "album") {
+            const filtered = getAlbumFilteredEntries();
+            items = filtered.items;
+            multiCategory = filtered.multiCategory;
+          } else {
+            const p = getUnlockedWithPhotos().find(
+              (item) => String(item.dia) === String(dia)
+            );
+            items = p ? buildCategoryPhotoEntries(p) : [];
+            multiCategory = false;
+          }
+
+          if (!items.length) return;
+          const targetKey = String(dia) + ":" + Number(idx);
+          let startIdx = items.findIndex((e) => e.key === targetKey);
+          if (startIdx < 0) startIdx = 0;
+          openLightbox(items, startIdx, multiCategory, false);
         }
 
         function closeLightbox() {
+          const lb = state.lightbox;
+          lb.renderRun++;
+          stopSlideshow();
+          lb.open = false;
+          lb.items = [];
+          lb.loading = false;
+          lb.hasError = false;
+          el.lightbox.style.background = "";
           el.lightbox.classList.add("hidden");
-          el.lbImg.src = "";
+          el.lbImg.classList.remove("anim-next", "anim-prev", "anim-fade");
+          el.lbImg.style.transition = "";
+          el.lbImg.style.transform = "";
+          el.lbImg.style.opacity = "";
+          el.lbImg.removeAttribute("src");
+          el.lbImg.classList.add("hidden");
+          setShareStatusEl(el.lbShareStatus, "");
+          el.lbShareBtn.disabled = false;
+          setLightboxLoader(false);
+          document.body.classList.remove("lightbox-open");
         }
 
         function moveLightbox(delta) {
           const lb = state.lightbox;
+          if (!lb.open || lb.items.length < 2) return;
           const next = lb.idx + delta;
-          if (next < 0 || next >= lb.total) return;
-          openLightbox(lb.dia, next, lb.total, lb.title);
+          if (next < 0 || next >= lb.items.length) return;
+          showLightboxIndex(next, delta > 0 ? "next" : "prev");
         }
 
+        function pickRandomIndex(items, excludeKey) {
+          if (items.length <= 1) return 0;
+          let idx = Math.floor(Math.random() * items.length);
+          if (excludeKey && items[idx].key === excludeKey) {
+            idx = (idx + 1) % items.length;
+          }
+          return idx;
+        }
+
+        function openRandomFromAlbum() {
+          const { items, multiCategory } = getAlbumFilteredEntries();
+          if (!items.length) return;
+          const idx = pickRandomIndex(items, state.lastRandomKey);
+          state.lastRandomKey = items[idx].key;
+          openLightbox(items, idx, multiCategory, false);
+        }
+
+        function startSlideshowFromAlbum() {
+          const { items, multiCategory } = getAlbumFilteredEntries();
+          if (!items.length) return;
+          openLightbox(items, 0, multiCategory, items.length > 1);
+        }
+
+        function jumpRandomInLightbox() {
+          const lb = state.lightbox;
+          if (!lb.open || lb.items.length < 2) return;
+          const curKey = lb.items[lb.idx] ? lb.items[lb.idx].key : "";
+          const nextIdx = pickRandomIndex(lb.items, curKey);
+          state.lastRandomKey = lb.items[nextIdx].key;
+          showLightboxIndex(nextIdx, "fade");
+        }
+
+        el.btnSlideshow.addEventListener("click", startSlideshowFromAlbum);
+        el.btnRandom.addEventListener("click", openRandomFromAlbum);
+        el.btnShareAlbum.addEventListener("click", function () {
+          const { items } = getAlbumFilteredEntries();
+          handleBatchShareTap(
+            "album:" + state.albumFilter,
+            items,
+            el.btnShareAlbum,
+            el.btnShareAlbumLabel,
+            el.albumShareStatus
+          );
+        });
+        el.lbShareBtn.addEventListener("click", handleLightboxShareTap);
         el.lbClose.addEventListener("click", closeLightbox);
+        el.lbPlayBtn.addEventListener("click", toggleSlideshow);
+        el.lbFavBtn.addEventListener("click", function () {
+          const item = state.lightbox.items[state.lightbox.idx];
+          if (!item) return;
+          toggleFav(item.dia, item.idx);
+        });
         el.lbPrev.addEventListener("click", () => moveLightbox(-1));
         el.lbNext.addEventListener("click", () => moveLightbox(1));
+        el.lbShuffleBtn.addEventListener("click", jumpRandomInLightbox);
+        el.lbLoader.addEventListener("click", function () {
+          if (el.lbLoader.dataset.error === "1") {
+            showLightboxIndex(state.lightbox.idx, "fade");
+          }
+        });
+
         el.lightbox.addEventListener("click", function (ev) {
-          if (ev.target === el.lightbox) closeLightbox();
+          if (state.lightbox.suppressNextClick) {
+            state.lightbox.suppressNextClick = false;
+            return;
+          }
+          if (ev.target === el.lightbox || ev.target === el.lbStage) {
+            closeLightbox();
+          }
+        });
+
+        /* ---------- Gestos táctiles del visor (swipe horizontal y cierre vertical) ---------- */
+        (function setupLightboxGestures() {
+          let active = false;
+          let axis = null; // "x" | "y"
+          let startX = 0;
+          let startY = 0;
+          let startTime = 0;
+          let dx = 0;
+          let dy = 0;
+
+          function resetVisuals(animate) {
+            el.lbImg.style.transition = animate
+              ? "transform 0.22s ease, opacity 0.22s ease"
+              : "";
+            el.lbImg.style.transform = "";
+            el.lbImg.style.opacity = "";
+            el.lightbox.style.background = "";
+            if (animate) {
+              setTimeout(() => {
+                if (!active) el.lbImg.style.transition = "";
+              }, 240);
+            }
+          }
+
+          el.lbStage.addEventListener(
+            "touchstart",
+            function (ev) {
+              if (!state.lightbox.open) return;
+              if (ev.target.closest("button")) return;
+              if (!ev.touches || ev.touches.length !== 1) {
+                if (active) {
+                  active = false;
+                  axis = null;
+                  resetVisuals(true);
+                }
+                return;
+              }
+              if (window.visualViewport && window.visualViewport.scale > 1.05) {
+                return;
+              }
+              active = true;
+              axis = null;
+              startX = ev.touches[0].clientX;
+              startY = ev.touches[0].clientY;
+              startTime = Date.now();
+              dx = 0;
+              dy = 0;
+              el.lbImg.classList.remove("anim-next", "anim-prev", "anim-fade");
+            },
+            { passive: true }
+          );
+
+          el.lbStage.addEventListener(
+            "touchmove",
+            function (ev) {
+              if (!active) return;
+              if (!ev.touches || ev.touches.length !== 1) {
+                active = false;
+                axis = null;
+                resetVisuals(true);
+                return;
+              }
+              const mx = ev.touches[0].clientX - startX;
+              const my = ev.touches[0].clientY - startY;
+
+              if (!axis) {
+                if (Math.hypot(mx, my) < 10) return;
+                axis = Math.abs(mx) >= Math.abs(my) ? "x" : "y";
+              }
+
+              ev.preventDefault();
+
+              if (axis === "x") {
+                const lb = state.lightbox;
+                const atStart = mx > 0 && lb.idx <= 0;
+                const atEnd = mx < 0 && lb.idx >= lb.items.length - 1;
+                dx = atStart || atEnd ? mx * 0.25 : mx;
+                if (!el.lbImg.classList.contains("hidden")) {
+                  el.lbImg.style.transition = "none";
+                  el.lbImg.style.transform = "translateX(" + dx + "px)";
+                  const op = Math.max(0.45, 1 - Math.abs(dx) / 420);
+                  el.lbImg.style.opacity = op.toFixed(3);
+                }
+              } else if (axis === "y") {
+                dy = Math.max(0, my);
+                if (!el.lbImg.classList.contains("hidden")) {
+                  const scale = Math.max(0.88, 1 - dy / 900);
+                  el.lbImg.style.transition = "none";
+                  el.lbImg.style.transform =
+                    "translateY(" + dy + "px) scale(" + scale.toFixed(3) + ")";
+                }
+                const ratio = Math.max(0.25, 1 - dy / 340);
+                el.lightbox.style.background =
+                  "rgba(25, 19, 16, " + (0.95 * ratio).toFixed(3) + ")";
+              }
+            },
+            { passive: false }
+          );
+
+          function finishTouch() {
+            if (!active) return;
+            const movedAxis = axis;
+            const elapsed = Math.max(1, Date.now() - startTime);
+            const finalDx = dx;
+            const finalDy = dy;
+            active = false;
+            axis = null;
+            dx = 0;
+            dy = 0;
+
+            if (!movedAxis) return;
+            state.lightbox.suppressNextClick = true;
+            setTimeout(() => {
+              state.lightbox.suppressNextClick = false;
+            }, 80);
+
+            if (movedAxis === "x") {
+              const vx = Math.abs(finalDx) / elapsed;
+              const lb = state.lightbox;
+              if (
+                (finalDx < -55 || (finalDx < -25 && vx > 0.35)) &&
+                lb.idx < lb.items.length - 1
+              ) {
+                moveLightbox(1);
+                return;
+              }
+              if (
+                (finalDx > 55 || (finalDx > 25 && vx > 0.35)) &&
+                lb.idx > 0
+              ) {
+                moveLightbox(-1);
+                return;
+              }
+              resetVisuals(true);
+            } else if (movedAxis === "y") {
+              const vy = finalDy / elapsed;
+              if (finalDy > 95 || (finalDy > 45 && vy > 0.45)) {
+                closeLightbox();
+                return;
+              }
+              resetVisuals(true);
+            }
+          }
+
+          el.lbStage.addEventListener("touchend", finishTouch, {
+            passive: true,
+          });
+          el.lbStage.addEventListener("touchcancel", finishTouch, {
+            passive: true,
+          });
+        })();
+
+        document.addEventListener("visibilitychange", function () {
+          if (document.hidden && state.lightbox.playing) {
+            stopSlideshow();
+          }
+        });
+
+        document.addEventListener("keydown", function (ev) {
+          if (state.lightbox.open) {
+            if (ev.key === "Escape") {
+              closeLightbox();
+            } else if (ev.key === "ArrowLeft") {
+              moveLightbox(-1);
+            } else if (ev.key === "ArrowRight") {
+              moveLightbox(1);
+            } else if (ev.key === " " || ev.key === "Spacebar") {
+              if (state.lightbox.items.length > 1) {
+                ev.preventDefault();
+                toggleSlideshow();
+              }
+            }
+            return;
+          }
+          if (ev.key === "Escape" && state.activeDia) {
+            closeSheet(false);
+          }
         });
 
         /* ---------- Carga principal y sesión ---------- */
         function forceLogout(msg) {
+          state.thumbLoadingRun++;
+          state.sheetLoadingRun++;
+          state.albumLoadingRun++;
+          closeLightbox();
           state.token = "";
           state.pistas = [];
+          state.photoCacheMem = {};
+          state.photoVersionMem = {};
+          state.photoInflight = {};
+          state.albumFilter = "all";
+          state.lastRandomKey = "";
+          state.sharePreparingKey = "";
+          resetShareReadyState();
           localStorage.removeItem(TOKEN_KEY);
           showLogin(msg || "");
         }
 
-        async function loadPistas() {
+        async function loadPistas(scrollTopOnLoad) {
           showError(el.globalError, "");
           el.loading.classList.remove("hidden");
           el.refreshBtn.disabled = true;
+          el.refreshBtn.classList.add("spinning");
 
           try {
             const data = await apiPost({ action: "listar" });
@@ -1319,9 +4937,22 @@
               );
               return false;
             }
-            state.pistas = data.pistas || [];
+            state.pistas = sortPistasNewestFirst(data.pistas || []);
             showApp();
-            renderPistas();
+            renderTrail();
+            if (state.activeTab === "album") {
+              renderAlbum();
+            }
+            if (scrollTopOnLoad) {
+              window.scrollTo({ top: 0, behavior: "auto" });
+            }
+            if (state.activeDia) {
+              const current = state.pistas.find(
+                (p) => String(p.dia) === String(state.activeDia)
+              );
+              if (current) renderSheetContent(current, false);
+              else closeSheet(false);
+            }
             return true;
           } catch (err) {
             showError(
@@ -1332,6 +4963,7 @@
           } finally {
             el.loading.classList.add("hidden");
             el.refreshBtn.disabled = false;
+            el.refreshBtn.classList.remove("spinning");
           }
         }
 
@@ -1356,9 +4988,13 @@
             }
             localStorage.setItem(TOKEN_KEY, val);
             el.tokenInput.value = "";
-            state.pistas = data.pistas || [];
+            state.pistas = sortPistasNewestFirst(data.pistas || []);
             showApp();
-            renderPistas();
+            renderTrail();
+            if (state.activeTab === "album") {
+              renderAlbum();
+            }
+            window.scrollTo({ top: 0, behavior: "auto" });
           } catch (err) {
             state.token = "";
             showError(
@@ -1371,7 +5007,7 @@
           }
         });
 
-        el.refreshBtn.addEventListener("click", loadPistas);
+        el.refreshBtn.addEventListener("click", () => loadPistas(false));
         el.logoutBtn.addEventListener("click", function () {
           forceLogout("");
         });
@@ -1379,7 +5015,7 @@
         /* ---------- Arranque ---------- */
         if (state.token) {
           showApp();
-          loadPistas();
+          loadPistas(true);
         } else {
           showLogin("");
         }
