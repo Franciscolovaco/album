@@ -103,6 +103,10 @@
           );
       }
 
+      body.sheet-open {
+        overflow: hidden;
+      }
+
       .app-shell {
         max-width: 560px;
         margin: 0 auto;
@@ -464,6 +468,25 @@
         transition: transform 0.16s ease;
       }
 
+      .trail-node.just-unlocked .node-medallion {
+        animation: nodeUnlockGlow 1.1s ease-out;
+      }
+
+      @keyframes nodeUnlockGlow {
+        0% {
+          transform: scale(0.84);
+          box-shadow: 0 0 0 0 rgba(200, 160, 84, 0.65);
+        }
+        50% {
+          transform: scale(1.08);
+          box-shadow: 0 0 0 14px rgba(200, 160, 84, 0);
+        }
+        100% {
+          transform: scale(1);
+          box-shadow: 0 9px 22px rgba(138, 101, 34, 0.28);
+        }
+      }
+
       .node-photo-ring {
         width: 100%;
         height: 100%;
@@ -544,31 +567,73 @@
         font-size: 0.94rem;
       }
 
-      /* ---------- Panel temporal de parada (Etapa 1) ---------- */
+      /* ---------- Bottom sheet animado ---------- */
       .sheet-backdrop {
         position: fixed;
         inset: 0;
-        background: rgba(42, 30, 23, 0.48);
-        backdrop-filter: blur(4px);
-        -webkit-backdrop-filter: blur(4px);
+        background: rgba(42, 30, 23, 0);
+        backdrop-filter: blur(0px);
+        -webkit-backdrop-filter: blur(0px);
         z-index: 500;
         display: flex;
         align-items: flex-end;
         justify-content: center;
+        transition: background 0.28s ease, backdrop-filter 0.28s ease,
+          -webkit-backdrop-filter 0.28s ease;
+      }
+
+      .sheet-backdrop.is-open {
+        background: rgba(42, 30, 23, 0.48);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
       }
 
       .sheet-panel {
+        position: relative;
         width: 100%;
         max-width: 560px;
-        max-height: 88dvh;
+        max-height: 90dvh;
         overflow-y: auto;
+        overscroll-behavior: contain;
         -webkit-overflow-scrolling: touch;
         background: var(--paper);
-        border-radius: 24px 24px 0 0;
+        border-radius: 26px 26px 0 0;
         border: 1px solid var(--border);
         border-bottom: 0;
-        padding: 16px 20px calc(28px + env(safe-area-inset-bottom));
-        box-shadow: 0 -12px 38px rgba(42, 30, 23, 0.18);
+        padding: 0 20px calc(28px + env(safe-area-inset-bottom));
+        box-shadow: 0 -14px 42px rgba(42, 30, 23, 0.2);
+        transform: translateY(100%);
+        transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+        will-change: transform;
+      }
+
+      .sheet-backdrop.is-open .sheet-panel {
+        transform: translateY(0);
+      }
+
+      .sheet-panel.is-dragging {
+        transition: none !important;
+      }
+
+      .sheet-grab-area {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background: var(--paper);
+        margin: 0 -20px 6px;
+        padding: 10px 20px 10px;
+        border-radius: 26px 26px 0 0;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      .sheet-handle {
+        width: 42px;
+        height: 4px;
+        border-radius: 999px;
+        background: #d8cab8;
+        margin: 0 auto 12px;
       }
 
       .sheet-top {
@@ -576,7 +641,6 @@
         align-items: center;
         justify-content: space-between;
         gap: 10px;
-        margin-bottom: 12px;
       }
 
       .sheet-close {
@@ -587,10 +651,16 @@
         background: var(--paper-alt);
         color: var(--ink);
         font-size: 1rem;
+        line-height: 1;
         cursor: pointer;
         display: inline-flex;
         align-items: center;
         justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .sheet-close:active {
+        transform: scale(0.92);
       }
 
       .badge {
@@ -620,60 +690,232 @@
         color: var(--muted);
       }
 
-      .category-title {
-        font-family: var(--serif);
-        font-size: 1.4rem;
-        line-height: 1.25;
-        margin: 4px 0 8px;
-        color: var(--ink);
+      /* Contenido pendiente */
+      .clue-sheet-card {
+        background: #fbf5ec;
+        border: 1px solid #e9dccb;
+        border-radius: 16px;
+        padding: 16px 16px 14px;
+        margin: 4px 0 18px;
       }
 
       .clue-text {
         font-family: var(--serif);
-        font-size: 1.05rem;
-        line-height: 1.55;
+        font-size: 1.08rem;
+        line-height: 1.56;
         color: #3d302a;
-        margin: 0 0 14px;
+        margin: 0;
         white-space: pre-line;
+      }
+
+      .code-section-label {
+        font-size: 0.82rem;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        color: var(--muted);
+        text-align: center;
+        margin: 0 0 10px;
+      }
+
+      .code-boxes {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+        max-width: 288px;
+        margin: 0 auto 14px;
+      }
+
+      .code-digit {
+        width: 100%;
+        height: 62px;
+        border: 1.5px solid var(--border);
+        border-radius: 14px;
+        background: #fff;
+        color: var(--ink);
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 1.6rem;
+        font-weight: 700;
+        text-align: center;
+        outline: none;
+        padding: 0;
+        box-shadow: inset 0 1px 2px rgba(74, 49, 34, 0.04);
+        transition: border-color 0.15s ease, box-shadow 0.15s ease,
+          background 0.15s ease, transform 0.12s ease;
+      }
+
+      .code-digit:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(192, 107, 78, 0.18);
+        transform: translateY(-1px);
+      }
+
+      .code-digit.is-filled {
+        background: #fff9f2;
+        border-color: #d6a488;
+      }
+
+      .code-digit:disabled {
+        opacity: 0.6;
+      }
+
+      .code-boxes.shake {
+        animation: codeShake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+      }
+
+      @keyframes codeShake {
+        10%,
+        90% {
+          transform: translateX(-2px);
+        }
+        20%,
+        80% {
+          transform: translateX(4px);
+        }
+        30%,
+        50%,
+        70% {
+          transform: translateX(-7px);
+        }
+        40%,
+        60% {
+          transform: translateX(7px);
+        }
+      }
+
+      /* Contenido desbloqueado y revelación */
+      .unlock-celebration {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 11px 14px;
+        margin: 4px 0 14px;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #fbf1d8, #f4e1b8);
+        border: 1px solid #e1c37e;
+        color: #6b4e18;
+        font-size: 0.9rem;
+        font-weight: 600;
+        animation: celebratePop 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+
+      .unlock-celebration-star {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: var(--gold);
+        color: #fffdf9;
+        font-size: 1rem;
+        flex-shrink: 0;
+        box-shadow: 0 3px 10px rgba(167, 126, 53, 0.35);
+      }
+
+      @keyframes celebratePop {
+        0% {
+          opacity: 0;
+          transform: scale(0.92) translateY(8px);
+        }
+        100% {
+          opacity: 1;
+          transform: scale(1) translateY(0);
+        }
+      }
+
+      .reveal-stagger {
+        animation: revealUp 0.44s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+
+      .reveal-stagger.delay-1 {
+        animation-delay: 0.08s;
+      }
+
+      .reveal-stagger.delay-2 {
+        animation-delay: 0.16s;
+      }
+
+      @keyframes revealUp {
+        0% {
+          opacity: 0;
+          transform: translateY(12px);
+        }
+        100% {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .category-title {
+        font-family: var(--serif);
+        font-size: 1.48rem;
+        line-height: 1.24;
+        margin: 2px 0 10px;
+        color: var(--ink);
       }
 
       .bonus-box {
         background: var(--paper-alt);
         border-left: 3px solid var(--gold);
-        padding: 11px 14px;
-        border-radius: 0 10px 10px 0;
-        font-size: 0.92rem;
-        line-height: 1.48;
+        padding: 12px 14px;
+        border-radius: 0 12px 12px 0;
+        font-size: 0.94rem;
+        line-height: 1.5;
         color: #46372f;
-        margin: 0 0 14px;
+        margin: 0 0 12px;
         white-space: pre-line;
       }
 
-      .unlock-form {
+      .clue-recap {
+        margin: 0 0 14px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: #fbf6ef;
+        overflow: hidden;
+      }
+
+      .clue-recap summary {
+        list-style: none;
+        padding: 9px 12px;
+        font-size: 0.84rem;
+        font-weight: 600;
+        color: var(--muted);
+        cursor: pointer;
         display: flex;
-        gap: 10px;
-        align-items: stretch;
-        margin-top: 8px;
+        align-items: center;
+        justify-content: space-between;
       }
 
-      .code-input {
-        flex: 0 0 132px;
-        text-align: center;
-        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-        font-size: 1.25rem;
-        letter-spacing: 0.28em;
-        padding-left: 0.48em;
+      .clue-recap summary::-webkit-details-marker {
+        display: none;
       }
 
-      .unlock-form .btn {
-        flex: 1;
+      .clue-recap summary::after {
+        content: "+";
+        font-size: 1rem;
+        color: var(--accent);
+        font-weight: 500;
+      }
+
+      .clue-recap[open] summary::after {
+        content: "−";
+      }
+
+      .clue-recap p {
+        margin: 0;
+        padding: 0 12px 11px;
+        font-family: var(--serif);
+        font-size: 0.93rem;
+        line-height: 1.5;
+        color: #5b4b43;
+        white-space: pre-line;
       }
 
       .gallery {
         display: grid;
         grid-template-columns: repeat(2, 1fr);
         gap: 10px;
-        margin-top: 10px;
+        margin-top: 6px;
       }
 
       .gallery.single {
@@ -706,6 +948,50 @@
         color: var(--muted);
         text-align: center;
         padding: 10px;
+      }
+
+      /* ---------- Capa de confeti ligero (sin librerías externas) ---------- */
+      .confetti-layer {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        overflow: hidden;
+        z-index: 600;
+      }
+
+      .confetti-piece {
+        position: absolute;
+        left: 50%;
+        top: 38%;
+        width: 9px;
+        height: 12px;
+        border-radius: 2px;
+        opacity: 0;
+        transform: translate3d(0, 0, 0);
+        animation: confettiBurst var(--dur, 1.35s)
+          cubic-bezier(0.16, 0.84, 0.36, 1) var(--delay, 0s) forwards;
+        will-change: transform, opacity;
+      }
+
+      .confetti-piece.is-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+      }
+
+      @keyframes confettiBurst {
+        0% {
+          opacity: 1;
+          transform: translate3d(0, 0, 0) rotate(0deg) scale(0.75);
+        }
+        20% {
+          opacity: 1;
+        }
+        100% {
+          opacity: 0;
+          transform: translate3d(var(--dx, 0px), var(--dy, 180px), 0)
+            rotate(var(--rot, 420deg)) scale(1);
+        }
       }
 
       /* ---------- Barra inferior fija (solo iconos) ---------- */
@@ -826,12 +1112,20 @@
 
       @media (prefers-reduced-motion: reduce) {
         .trail-node.is-pending::before,
-        .icon-btn.spinning svg {
+        .trail-node.just-unlocked .node-medallion,
+        .icon-btn.spinning svg,
+        .code-boxes.shake,
+        .unlock-celebration,
+        .reveal-stagger,
+        .confetti-piece {
           animation: none !important;
         }
+        .sheet-backdrop,
+        .sheet-panel,
         .node-seal,
         .node-medallion,
         .nav-icon-btn,
+        .code-digit,
         .btn {
           transition: none !important;
         }
@@ -1014,28 +1308,35 @@
       </button>
     </nav>
 
-    <!-- Panel temporal de parada (en Etapa 2 se mejora a bottom sheet animado) -->
+    <!-- Bottom sheet animado de parada -->
     <div
       id="node-sheet"
       class="sheet-backdrop hidden"
       role="dialog"
       aria-modal="true"
+      aria-label="Detalle de la parada"
     >
-      <div class="sheet-panel">
-        <div class="sheet-top">
-          <div id="sheet-meta"></div>
-          <button
-            id="sheet-close"
-            class="sheet-close"
-            type="button"
-            aria-label="Cerrar"
-          >
-            ✕
-          </button>
+      <div id="sheet-panel" class="sheet-panel">
+        <div id="sheet-grab-area" class="sheet-grab-area">
+          <div class="sheet-handle" aria-hidden="true"></div>
+          <div class="sheet-top">
+            <div id="sheet-meta"></div>
+            <button
+              id="sheet-close"
+              class="sheet-close"
+              type="button"
+              aria-label="Cerrar"
+            >
+              ✕
+            </button>
+          </div>
         </div>
         <div id="sheet-body"></div>
       </div>
     </div>
+
+    <!-- Capa de confeti para celebración -->
+    <div id="confetti-layer" class="confetti-layer" aria-hidden="true"></div>
 
     <!-- Visor de fotos a pantalla completa -->
     <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true">
@@ -1067,6 +1368,8 @@
           pistas: [],
           activeTab: "trail",
           activeDia: null,
+          sheetCloseTimer: null,
+          confettiTimer: null,
           oneSignal: null,
           photoCacheMem: {}, // "dia:idx" -> dataUrl
           photoVersionMem: {}, // dia -> fotos_version
@@ -1097,9 +1400,12 @@
           globalError: document.getElementById("global-error"),
           loading: document.getElementById("loading"),
           nodeSheet: document.getElementById("node-sheet"),
+          sheetPanel: document.getElementById("sheet-panel"),
+          sheetGrabArea: document.getElementById("sheet-grab-area"),
           sheetMeta: document.getElementById("sheet-meta"),
           sheetBody: document.getElementById("sheet-body"),
           sheetClose: document.getElementById("sheet-close"),
+          confettiLayer: document.getElementById("confetti-layer"),
           lightbox: document.getElementById("lightbox"),
           lbCaption: document.getElementById("lb-caption"),
           lbImg: document.getElementById("lb-img"),
@@ -1277,6 +1583,13 @@
           );
         }
 
+        function prefersReducedMotion() {
+          return (
+            window.matchMedia &&
+            window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          );
+        }
+
         function showError(target, msg) {
           if (!target) return;
           if (!msg) {
@@ -1298,6 +1611,53 @@
             if (!isNaN(na) && !isNaN(nb)) return nb - na;
             return String(b.dia || "").localeCompare(String(a.dia || ""));
           });
+        }
+
+        /* ---------- Celebración (confeti CSS ligero) ---------- */
+        function launchConfetti() {
+          if (prefersReducedMotion()) return;
+          if (state.confettiTimer) {
+            clearTimeout(state.confettiTimer);
+            state.confettiTimer = null;
+          }
+          const layer = el.confettiLayer;
+          layer.innerHTML = "";
+          const colors = [
+            "#c06b4e",
+            "#d8886b",
+            "#c8a054",
+            "#e5c983",
+            "#fff7e6",
+            "#3a6b4f",
+          ];
+          const frag = document.createDocumentFragment();
+          const count = 34;
+
+          for (let i = 0; i < count; i++) {
+            const piece = document.createElement("span");
+            piece.className = "confetti-piece" + (i % 3 === 0 ? " is-dot" : "");
+            const angle = Math.random() * Math.PI * 2;
+            const dist = 85 + Math.random() * 145;
+            const dx = Math.cos(angle) * dist;
+            const dy = Math.sin(angle) * dist - 60 + 170 * Math.random();
+            const rot = (Math.random() > 0.5 ? 1 : -1) * (240 + Math.random() * 380);
+            const dur = 1.05 + Math.random() * 0.55;
+            const delay = Math.random() * 0.14;
+
+            piece.style.background = colors[i % colors.length];
+            piece.style.setProperty("--dx", dx.toFixed(1) + "px");
+            piece.style.setProperty("--dy", dy.toFixed(1) + "px");
+            piece.style.setProperty("--rot", rot.toFixed(0) + "deg");
+            piece.style.setProperty("--dur", dur.toFixed(2) + "s");
+            piece.style.setProperty("--delay", delay.toFixed(2) + "s");
+            frag.appendChild(piece);
+          }
+
+          layer.appendChild(frag);
+          state.confettiTimer = setTimeout(() => {
+            layer.innerHTML = "";
+            state.confettiTimer = null;
+          }, 1900);
         }
 
         /* ---------- OneSignal Push UI ---------- */
@@ -1399,7 +1759,7 @@
 
         /* ---------- Vistas ---------- */
         function showLogin(errorMsg) {
-          closeSheet();
+          closeSheet(true);
           el.appView.classList.add("hidden");
           el.bottomNav.classList.add("hidden");
           el.loginView.classList.remove("hidden");
@@ -1428,7 +1788,7 @@
         }
 
         /* ---------- Renderizado del Camino SVG (abajo -> arriba) ---------- */
-        function renderTrail() {
+        function renderTrail(justUnlockedDia) {
           const list = sortPistasNewestFirst(state.pistas);
           state.pistas = list;
 
@@ -1448,9 +1808,9 @@
           const TOP_Y = 122;
           const STEP_Y = 148;
           const BOTTOM_PAD = 88;
-          const totalH = TOP_Y + Math.max(0, list.length - 1) * STEP_Y + BOTTOM_PAD;
+          const totalH =
+            TOP_Y + Math.max(0, list.length - 1) * STEP_Y + BOTTOM_PAD;
 
-          // Calcula coordenadas (idx 0 = arriba/más reciente, último = abajo/más antiguo)
           const coords = list.map((p, i) => {
             const bottomIdx = list.length - 1 - i;
             let x = 180;
@@ -1461,7 +1821,6 @@
             return { x, y, p };
           });
 
-          // Tramo superior punteado que se desvanece (sin spoilers)
           const first = coords[0];
           const topX = first.x > 180 ? 142 : first.x < 180 ? 218 : 180;
           const futurePath =
@@ -1476,7 +1835,6 @@
             " " +
             first.y;
 
-          // Segmentos entre paradas
           const segPaths = [];
           for (let i = 0; i < coords.length - 1; i++) {
             const a = coords[i];
@@ -1515,14 +1873,12 @@
             '<stop offset="100%" stop-color="#c06b4e" stop-opacity="0.55" />',
             "</linearGradient>",
             "</defs>",
-            // Cola futura punteada (hacia arriba)
             '<path d="' +
               futurePath +
               '" fill="none" stroke="url(#trailFutureGrad)" stroke-width="5" stroke-dasharray="2 12" stroke-linecap="round" vector-effect="non-scaling-stroke" />',
           ];
 
           segPaths.forEach((seg) => {
-            // Sombra sutil del camino
             svgParts.push(
               '<path d="' +
                 seg.d +
@@ -1545,15 +1901,13 @@
 
           svgParts.push("</svg>");
 
-          // Nodos pulsables
           const nodesHtml = coords
             .map(({ x, y, p }) => {
               const diaEsc = esc(p.dia);
               const leftPct = ((x / W) * 100).toFixed(3);
-              const topPx = y - 39; // centra el círculo de 78px exactamente en y
+              const topPx = y - 39;
 
               if (!p.encontrada) {
-                // Parada pendiente: SOLO el número fijo
                 return (
                   '<button type="button" class="trail-node is-pending" data-dia="' +
                   diaEsc +
@@ -1573,7 +1927,10 @@
                 );
               }
 
-              // Parada desbloqueada: medallón dorado + mini Polaroid + título
+              const isFresh =
+                justUnlockedDia !== undefined &&
+                justUnlockedDia !== null &&
+                String(justUnlockedDia) === String(p.dia);
               const cachedUrl = state.photoCacheMem[String(p.dia) + ":0"];
               const innerImg = cachedUrl
                 ? '<img src="' +
@@ -1584,7 +1941,9 @@
                 : '<span aria-hidden="true">✦</span>';
 
               return (
-                '<button type="button" class="trail-node is-done" data-dia="' +
+                '<button type="button" class="trail-node is-done' +
+                (isFresh ? " just-unlocked" : "") +
+                '" data-dia="' +
                 diaEsc +
                 '" style="left:' +
                 leftPct +
@@ -1695,24 +2054,149 @@
           }
         }
 
-        /* ---------- Panel temporal de parada (Etapa 1) ---------- */
+        /* ---------- Bottom sheet animado + arrastre para cerrar ---------- */
         function openNodeSheet(dia) {
           const p = (state.pistas || []).find(
             (item) => String(item.dia) === String(dia)
           );
           if (!p) return;
 
+          if (state.sheetCloseTimer) {
+            clearTimeout(state.sheetCloseTimer);
+            state.sheetCloseTimer = null;
+          }
+
           state.activeDia = String(p.dia);
-          renderSheetContent(p);
+          renderSheetContent(p, false);
+          el.sheetPanel.scrollTop = 0;
+          el.sheetPanel.style.transform = "";
+          el.nodeSheet.style.background = "";
           el.nodeSheet.classList.remove("hidden");
+          document.body.classList.add("sheet-open");
+
+          if (prefersReducedMotion()) {
+            el.nodeSheet.classList.add("is-open");
+          } else {
+            void el.nodeSheet.offsetWidth;
+            el.nodeSheet.classList.add("is-open");
+          }
         }
 
-        function closeSheet() {
+        function closeSheet(immediate) {
+          if (state.sheetCloseTimer) {
+            clearTimeout(state.sheetCloseTimer);
+            state.sheetCloseTimer = null;
+          }
           state.activeDia = null;
-          el.nodeSheet.classList.add("hidden");
+          el.sheetPanel.classList.remove("is-dragging");
+          el.nodeSheet.style.background = "";
+          el.nodeSheet.classList.remove("is-open");
+          el.sheetPanel.style.transform = "";
+          document.body.classList.remove("sheet-open");
+
+          if (immediate || prefersReducedMotion()) {
+            el.nodeSheet.classList.add("hidden");
+            return;
+          }
+
+          state.sheetCloseTimer = setTimeout(() => {
+            if (!state.activeDia) {
+              el.nodeSheet.classList.add("hidden");
+            }
+            state.sheetCloseTimer = null;
+          }, 340);
         }
 
-        function renderSheetContent(p) {
+        // Gesto de deslizar hacia abajo desde el tirador superior
+        (function setupSheetDrag() {
+          let dragging = false;
+          let startY = 0;
+          let startTime = 0;
+          let currentDelta = 0;
+
+          el.sheetGrabArea.addEventListener(
+            "touchstart",
+            function (ev) {
+              if (ev.target.closest(".sheet-close")) return;
+              if (!ev.touches || ev.touches.length !== 1) return;
+              dragging = true;
+              startY = ev.touches[0].clientY;
+              startTime = Date.now();
+              currentDelta = 0;
+              el.sheetPanel.classList.add("is-dragging");
+            },
+            { passive: true }
+          );
+
+          el.sheetGrabArea.addEventListener(
+            "touchmove",
+            function (ev) {
+              if (!dragging || !ev.touches || ev.touches.length !== 1) return;
+              const delta = ev.touches[0].clientY - startY;
+              if (delta <= 0) {
+                currentDelta = 0;
+                el.sheetPanel.style.transform = "translateY(0px)";
+                el.nodeSheet.style.background = "";
+                return;
+              }
+              ev.preventDefault();
+              currentDelta = delta;
+              el.sheetPanel.style.transform = "translateY(" + delta + "px)";
+              const ratio = Math.max(0, 1 - delta / 320);
+              el.nodeSheet.style.background =
+                "rgba(42, 30, 23, " + (0.48 * ratio).toFixed(3) + ")";
+            },
+            { passive: false }
+          );
+
+          function finishDrag() {
+            if (!dragging) return;
+            dragging = false;
+            const velocity =
+              currentDelta / Math.max(1, Date.now() - startTime);
+            const shouldClose =
+              currentDelta > 90 || (currentDelta > 45 && velocity > 0.45);
+            el.sheetPanel.classList.remove("is-dragging");
+            el.nodeSheet.style.background = "";
+            el.sheetPanel.style.transform = "";
+            if (shouldClose) {
+              closeSheet(false);
+            }
+          }
+
+          el.sheetGrabArea.addEventListener("touchend", finishDrag, {
+            passive: true,
+          });
+          el.sheetGrabArea.addEventListener("touchcancel", finishDrag, {
+            passive: true,
+          });
+
+          // Evita rebote del fondo al arrastrar el velo exterior
+          el.nodeSheet.addEventListener(
+            "touchmove",
+            function (ev) {
+              if (ev.target === el.nodeSheet) ev.preventDefault();
+            },
+            { passive: false }
+          );
+        })();
+
+        el.sheetClose.addEventListener("click", () => closeSheet(false));
+        el.nodeSheet.addEventListener("click", function (ev) {
+          if (ev.target === el.nodeSheet) closeSheet(false);
+        });
+
+        document.addEventListener("keydown", function (ev) {
+          if (ev.key !== "Escape") return;
+          if (!el.lightbox.classList.contains("hidden")) {
+            closeLightbox();
+          } else if (state.activeDia) {
+            closeSheet(false);
+          }
+        });
+
+        /* ---------- Renderizado del contenido de la hoja ---------- */
+        function renderSheetContent(p, justUnlocked) {
           const diaEsc = esc(p.dia);
           const fechaTxt = formatFechaEs(p.fecha);
 
@@ -1726,13 +2210,23 @@
                 : "");
 
             el.sheetBody.innerHTML =
+              '<div class="clue-sheet-card">' +
               '<p class="clue-text">' +
               esc(p.pista_web) +
               "</p>" +
+              "</div>" +
               '<form class="unlock-form" data-dia="' +
               diaEsc +
+              '" autocomplete="off">' +
+              '<p class="code-section-label">Introduce el código de 4 cifras</p>' +
+              '<div class="code-boxes" data-boxes="' +
+              diaEsc +
               '">' +
-              '<input class="input code-input" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="••••" aria-label="Código de 4 cifras" required />' +
+              '<input class="code-digit" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" aria-label="Cifra 1" autocomplete="off" />' +
+              '<input class="code-digit" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" aria-label="Cifra 2" autocomplete="off" />' +
+              '<input class="code-digit" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" aria-label="Cifra 3" autocomplete="off" />' +
+              '<input class="code-digit" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" aria-label="Cifra 4" autocomplete="off" />' +
+              "</div>" +
               '<button class="btn btn-primary" type="submit">Desbloquear</button>' +
               "</form>" +
               '<div class="feedback error hidden" data-feedback="' +
@@ -1740,7 +2234,7 @@
               '"></div>';
 
             const form = el.sheetBody.querySelector(".unlock-form");
-            if (form) form.addEventListener("submit", handleUnlockSubmit);
+            if (form) setupCodeForm(form);
             return;
           }
 
@@ -1776,22 +2270,46 @@
             galleryHtml =
               '<div class="gallery ' +
               (numFotos === 1 ? "single" : "") +
+              (justUnlocked ? " reveal-stagger delay-2" : "") +
               '">' +
               slots.join("") +
               "</div>";
           }
 
+          const bannerHtml = justUnlocked
+            ? '<div class="unlock-celebration">' +
+              '<span class="unlock-celebration-star" aria-hidden="true">✦</span>' +
+              "<span>¡Categoría desbloqueada!</span>" +
+              "</div>"
+            : "";
+
+          const titleClass = justUnlocked
+            ? "category-title reveal-stagger"
+            : "category-title";
+          const bonusClass = justUnlocked
+            ? "bonus-box reveal-stagger delay-1"
+            : "bonus-box";
+
           el.sheetBody.innerHTML =
-            '<h2 class="category-title">' +
+            bannerHtml +
+            '<h2 class="' +
+            titleClass +
+            '">' +
             esc(p.categoria_nombre || "Recuerdo desbloqueado") +
             "</h2>" +
             (p.mensaje_bonus
-              ? '<div class="bonus-box">' + esc(p.mensaje_bonus) + "</div>"
+              ? '<div class="' +
+                bonusClass +
+                '">' +
+                esc(p.mensaje_bonus) +
+                "</div>"
               : "") +
             (p.pista_web
-              ? '<p class="clue-text" style="font-size:0.93rem;color:#6c5a50;margin-bottom:10px">' +
+              ? '<details class="clue-recap' +
+                (justUnlocked ? " reveal-stagger delay-1" : "") +
+                '"><summary>Ver la pista original</summary><p>' +
                 esc(p.pista_web) +
-                "</p>"
+                "</p></details>"
               : "") +
             galleryHtml;
 
@@ -1810,11 +2328,258 @@
           }
         }
 
-        el.sheetClose.addEventListener("click", closeSheet);
-        el.nodeSheet.addEventListener("click", function (ev) {
-          if (ev.target === el.nodeSheet) closeSheet();
-        });
+        /* ---------- 4 casillas numéricas con auto-envío ---------- */
+        function getCodeValue(form) {
+          return Array.from(form.querySelectorAll(".code-digit"))
+            .map((inp) => String(inp.value || "").replace(/\D/g, ""))
+            .join("");
+        }
 
+        function syncFilledClasses(digits) {
+          digits.forEach((inp) => {
+            inp.classList.toggle("is-filled", inp.value !== "");
+          });
+        }
+
+        function setupCodeForm(form) {
+          const digits = Array.from(form.querySelectorAll(".code-digit"));
+          const prevValues = digits.map(() => "");
+
+          function fillFrom(start, str) {
+            for (let i = 0; i < str.length && start + i < 4; i++) {
+              digits[start + i].value = str[i];
+              prevValues[start + i] = str[i];
+            }
+            const nextIdx = Math.min(3, start + str.length);
+            digits[nextIdx].focus();
+            syncFilledClasses(digits);
+          }
+
+          digits.forEach((inp, idx) => {
+            inp.addEventListener("focus", function () {
+              setTimeout(() => {
+                try {
+                  inp.select();
+                } catch (e) {}
+              }, 0);
+            });
+
+            inp.addEventListener("paste", function (ev) {
+              ev.preventDefault();
+              if (
+                form.dataset.submitting === "1" ||
+                form.dataset.cooldown === "1"
+              ) {
+                return;
+              }
+              const text =
+                (ev.clipboardData || window.clipboardData).getData("text") ||
+                "";
+              const pasted = text.replace(/\D/g, "");
+              if (!pasted) return;
+              const start = pasted.length >= 4 ? 0 : idx;
+              fillFrom(start, pasted);
+              if (getCodeValue(form).length === 4) {
+                submitUnlockForm(form);
+              }
+            });
+
+            inp.addEventListener("input", function (ev) {
+              if (
+                form.dataset.submitting === "1" ||
+                form.dataset.cooldown === "1"
+              ) {
+                inp.value = prevValues[idx];
+                return;
+              }
+
+              const evData =
+                typeof ev.data === "string"
+                  ? ev.data.replace(/\D/g, "")
+                  : "";
+              const raw = String(inp.value || "").replace(/\D/g, "");
+
+              if (!raw) {
+                inp.value = "";
+                prevValues[idx] = "";
+                syncFilledClasses(digits);
+                return;
+              }
+
+              if (evData.length > 1) {
+                const start = evData.length >= 4 ? 0 : idx;
+                fillFrom(start, evData);
+              } else if (evData.length === 1) {
+                inp.value = evData;
+                prevValues[idx] = evData;
+                syncFilledClasses(digits);
+                if (idx < 3) digits[idx + 1].focus();
+              } else if (
+                ev.inputType === "deleteContentBackward" ||
+                ev.inputType === "deleteContentForward"
+              ) {
+                const kept = raw.slice(0, 1);
+                inp.value = kept;
+                prevValues[idx] = kept;
+                syncFilledClasses(digits);
+              } else if (raw.length >= 4) {
+                fillFrom(0, raw);
+              } else {
+                const single = raw.slice(-1);
+                const changed = single !== prevValues[idx];
+                inp.value = single;
+                prevValues[idx] = single;
+                syncFilledClasses(digits);
+                if (changed && idx < 3) digits[idx + 1].focus();
+              }
+
+              if (getCodeValue(form).length === 4) {
+                submitUnlockForm(form);
+              }
+            });
+
+            inp.addEventListener("keydown", function (ev) {
+              if (ev.key === "Backspace" && !inp.value && idx > 0) {
+                ev.preventDefault();
+                digits[idx - 1].value = "";
+                prevValues[idx - 1] = "";
+                syncFilledClasses(digits);
+                digits[idx - 1].focus();
+              } else if (ev.key === "ArrowLeft" && idx > 0) {
+                ev.preventDefault();
+                digits[idx - 1].focus();
+              } else if (ev.key === "ArrowRight" && idx < 3) {
+                ev.preventDefault();
+                digits[idx + 1].focus();
+              }
+            });
+          });
+
+          form.addEventListener("submit", function (ev) {
+            ev.preventDefault();
+            submitUnlockForm(form);
+          });
+
+          // Expone reset limpio para reintentos tras fallo
+          form.__resetDigits = function () {
+            digits.forEach((d, i) => {
+              d.value = "";
+              prevValues[i] = "";
+              d.disabled = false;
+            });
+            syncFilledClasses(digits);
+          };
+        }
+
+        async function submitUnlockForm(form) {
+          if (
+            form.dataset.submitting === "1" ||
+            form.dataset.cooldown === "1"
+          ) {
+            return;
+          }
+
+          const dia = form.getAttribute("data-dia");
+          const digits = Array.from(form.querySelectorAll(".code-digit"));
+          const boxesWrap = form.querySelector(".code-boxes");
+          const btn = form.querySelector("button[type='submit']");
+          const fb = el.sheetBody.querySelector(
+            '[data-feedback="' + CSS.escape(dia) + '"]'
+          );
+
+          const codigo = getCodeValue(form);
+          if (!/^\d{4}$/.test(codigo)) {
+            showError(fb, "Escribe las 4 cifras exactas del código.");
+            return;
+          }
+
+          showError(fb, "");
+          form.dataset.submitting = "1";
+          digits.forEach((d) => (d.disabled = true));
+          btn.disabled = true;
+          btn.textContent = "Comprobando código…";
+
+          // Oculta el teclado numérico en iPhone para mostrar mejor el resultado
+          if (
+            document.activeElement &&
+            typeof document.activeElement.blur === "function"
+          ) {
+            document.activeElement.blur();
+          }
+
+          try {
+            const data = await apiPost({
+              action: "desbloquear",
+              dia: dia,
+              codigo: codigo,
+            });
+
+            if (!data.ok) {
+              if (data.error === "unauthorized") {
+                forceLogout("La contraseña cambió o no es válida.");
+                return;
+              }
+              showError(
+                fb,
+                data.message || "Ese código no coincide, revisad el papel."
+              );
+              if (boxesWrap && !prefersReducedMotion()) {
+                boxesWrap.classList.remove("shake");
+                void boxesWrap.offsetWidth;
+                boxesWrap.classList.add("shake");
+              }
+
+              form.dataset.submitting = "0";
+              form.dataset.cooldown = "1";
+              btn.textContent = "Revisad el código…";
+
+              setTimeout(() => {
+                if (!document.body.contains(form)) return;
+                form.dataset.cooldown = "0";
+                if (typeof form.__resetDigits === "function") {
+                  form.__resetDigits();
+                } else {
+                  digits.forEach((d) => {
+                    d.value = "";
+                    d.disabled = false;
+                  });
+                }
+                btn.disabled = false;
+                btn.textContent = "Desbloquear";
+                if (state.activeDia === String(dia)) {
+                  digits[0].focus();
+                }
+              }, 1000);
+              return;
+            }
+
+            const target = state.pistas.find(
+              (item) => String(item.dia) === String(dia)
+            );
+            if (target) {
+              target.encontrada = true;
+              target.categoria_nombre = data.categoria_nombre;
+              target.mensaje_bonus = data.mensaje_bonus;
+              target.fecha_encontrada = data.fecha_encontrada;
+              target.num_fotos = data.num_fotos;
+              target.fotos_version = data.fotos_version;
+              renderTrail(dia);
+              if (state.activeDia === String(dia)) {
+                el.sheetPanel.scrollTop = 0;
+                renderSheetContent(target, true);
+                launchConfetti();
+              }
+            }
+          } catch (err) {
+            showError(fb, "Error de conexión. Inténtalo de nuevo.");
+            form.dataset.submitting = "0";
+            digits.forEach((d) => (d.disabled = false));
+            btn.disabled = false;
+            btn.textContent = "Desbloquear";
+          }
+        }
+
+        /* ---------- Carga secuencial de fotos y caché IndexedDB ---------- */
         async function loadPhotosForDay(p) {
           const dia = String(p.dia);
           const total = Number(p.num_fotos || 0);
@@ -1929,67 +2694,6 @@
           }
         }
 
-        async function handleUnlockSubmit(ev) {
-          ev.preventDefault();
-          const form = ev.currentTarget;
-          const dia = form.getAttribute("data-dia");
-          const input = form.querySelector(".code-input");
-          const btn = form.querySelector("button[type='submit']");
-          const fb = el.sheetBody.querySelector(
-            '[data-feedback="' + CSS.escape(dia) + '"]'
-          );
-
-          const codigo = String(input.value || "").trim();
-          if (!/^\d{4}$/.test(codigo)) {
-            showError(fb, "Escribe las 4 cifras exactas del código.");
-            return;
-          }
-
-          showError(fb, "");
-          btn.disabled = true;
-          btn.textContent = "Comprobando…";
-
-          try {
-            const data = await apiPost({
-              action: "desbloquear",
-              dia: dia,
-              codigo: codigo,
-            });
-
-            if (!data.ok) {
-              if (data.error === "unauthorized") {
-                forceLogout("La contraseña cambió o no es válida.");
-                return;
-              }
-              showError(
-                fb,
-                data.message || "Ese código no coincide, revisad el papel."
-              );
-              btn.disabled = false;
-              btn.textContent = "Desbloquear";
-              return;
-            }
-
-            const target = state.pistas.find(
-              (item) => String(item.dia) === String(dia)
-            );
-            if (target) {
-              target.encontrada = true;
-              target.categoria_nombre = data.categoria_nombre;
-              target.mensaje_bonus = data.mensaje_bonus;
-              target.fecha_encontrada = data.fecha_encontrada;
-              target.num_fotos = data.num_fotos;
-              target.fotos_version = data.fotos_version;
-              renderTrail();
-              renderSheetContent(target);
-            }
-          } catch (err) {
-            showError(fb, "Error de conexión. Inténtalo de nuevo.");
-            btn.disabled = false;
-            btn.textContent = "Desbloquear";
-          }
-        }
-
         /* ---------- Lightbox ---------- */
         function openLightbox(dia, idx, total, title) {
           const url = state.photoCacheMem[dia + ":" + idx];
@@ -2060,8 +2764,8 @@
               const current = state.pistas.find(
                 (p) => String(p.dia) === String(state.activeDia)
               );
-              if (current) renderSheetContent(current);
-              else closeSheet();
+              if (current) renderSheetContent(current, false);
+              else closeSheet(false);
             }
             return true;
           } catch (err) {
