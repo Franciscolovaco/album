@@ -1624,6 +1624,74 @@
         transform: scale(0.95);
       }
 
+      /* ---------- Botones de compartir nativo (Etapa 5) ---------- */
+      .share-row {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin: 0 0 14px;
+      }
+
+      .sheet-share-row {
+        margin: 0 0 12px;
+      }
+
+      .share-action-btn {
+        width: 100%;
+        min-height: 40px;
+        border: 1px solid #d9b5a6;
+        background: var(--accent-soft);
+        color: var(--accent-dark);
+        border-radius: 12px;
+        padding: 8px 14px;
+        font-size: 0.86rem;
+        font-weight: 600;
+        font-family: var(--sans);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        cursor: pointer;
+        box-shadow: 0 2px 6px rgba(74, 49, 34, 0.04);
+        transition: background 0.15s ease, transform 0.12s ease, opacity 0.15s;
+      }
+
+      .share-action-btn svg {
+        width: 16px;
+        height: 16px;
+        flex-shrink: 0;
+      }
+
+      .share-action-btn.is-ready {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fffdf9;
+      }
+
+      .share-action-btn:active {
+        transform: scale(0.98);
+      }
+
+      .share-action-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      .share-status {
+        font-size: 0.78rem;
+        color: var(--muted);
+        text-align: center;
+        line-height: 1.35;
+      }
+
+      .lb-share-status {
+        text-align: center;
+        font-size: 0.78rem;
+        color: #f6d5a3;
+        padding: 0 12px 6px;
+        z-index: 2;
+      }
+
       @media (prefers-reduced-motion: reduce) {
         .trail-node.is-pending::before,
         .trail-node.just-unlocked .node-medallion,
@@ -1654,7 +1722,8 @@
         .lb-shuffle-btn,
         .lb-progress,
         .lightbox,
-        .btn {
+        .btn,
+        .share-action-btn {
           transition: none !important;
         }
       }
@@ -1819,6 +1888,33 @@
               <span>Al azar</span>
             </button>
           </div>
+          <div id="album-share-row" class="share-row hidden">
+            <button
+              id="btn-share-album"
+              class="share-action-btn"
+              type="button"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
+                <polyline points="16 6 12 2 8 6" />
+                <line x1="12" y1="2" x2="12" y2="15" />
+              </svg>
+              <span id="btn-share-album-label">Compartir / Guardar</span>
+            </button>
+            <div
+              id="album-share-status"
+              class="share-status hidden"
+              aria-live="polite"
+            ></div>
+          </div>
           <div id="album-content"></div>
         </div>
       </section>
@@ -1937,6 +2033,26 @@
             aria-pressed="false"
           ></button>
           <button
+            id="lb-share-btn"
+            class="lb-icon-btn"
+            type="button"
+            aria-label="Compartir o guardar foto"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
+              <polyline points="16 6 12 2 8 6" />
+              <line x1="12" y1="2" x2="12" y2="15" />
+            </svg>
+          </button>
+          <button
             id="lb-close"
             class="lb-icon-btn"
             type="button"
@@ -1966,6 +2082,11 @@
         </button>
       </div>
 
+      <div
+        id="lb-share-status"
+        class="lb-share-status hidden"
+        aria-live="polite"
+      ></div>
       <div class="lb-nav">
         <button
           id="lb-prev"
@@ -2064,6 +2185,13 @@
           '<rect x="14" y="4" width="4" height="16" rx="1" />' +
           "</svg>";
 
+        const SHARE_SVG =
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+          '<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />' +
+          '<polyline points="16 6 12 2 8 6" />' +
+          '<line x1="12" y1="2" x2="12" y2="15" />' +
+          "</svg>";
+
         function loadFavorites() {
           try {
             const raw = localStorage.getItem(FAVS_KEY);
@@ -2093,6 +2221,9 @@
           sheetLoadingRun: 0,
           albumLoadingRun: 0,
           lastRandomKey: "",
+          sharePreparingKey: "",
+          shareReadyKey: "",
+          shareReadyFiles: null,
           lightbox: {
             open: false,
             items: [],
@@ -2123,6 +2254,10 @@
           albumActions: document.getElementById("album-actions"),
           btnSlideshow: document.getElementById("btn-slideshow"),
           btnRandom: document.getElementById("btn-random"),
+          albumShareRow: document.getElementById("album-share-row"),
+          btnShareAlbum: document.getElementById("btn-share-album"),
+          btnShareAlbumLabel: document.getElementById("btn-share-album-label"),
+          albumShareStatus: document.getElementById("album-share-status"),
           albumContent: document.getElementById("album-content"),
           trailContainer: document.getElementById("trail-container"),
           refreshBtn: document.getElementById("refresh-btn"),
@@ -2148,6 +2283,8 @@
           lbSub: document.getElementById("lb-sub"),
           lbPlayBtn: document.getElementById("lb-play-btn"),
           lbFavBtn: document.getElementById("lb-fav-btn"),
+          lbShareBtn: document.getElementById("lb-share-btn"),
+          lbShareStatus: document.getElementById("lb-share-status"),
           lbClose: document.getElementById("lb-close"),
           lbStage: document.getElementById("lb-stage"),
           lbImg: document.getElementById("lb-img"),
@@ -2304,6 +2441,9 @@
           }
           saveFavorites();
           syncFavoriteButtons(dia, idx, nowFav);
+          if (state.albumFilter === "favs") {
+            resetShareReadyState();
+          }
           if (state.activeTab === "album" && state.albumFilter === "favs") {
             renderAlbum();
           } else {
@@ -2312,7 +2452,311 @@
           return nowFav;
         }
 
-        /* ---------- IndexedDB para caché persistente de fotos ---------- */
+        /* ---------- Compartir / Guardar nativo (solo navigator.share({ files })) ---------- */
+        function getExtFromMime(mime) {
+          const map = {
+            "image/jpeg": "jpg",
+            "image/jpg": "jpg",
+            "image/png": "png",
+            "image/webp": "webp",
+            "image/gif": "gif",
+            "image/heic": "heic",
+            "image/heif": "heif",
+          };
+          return map[String(mime || "").toLowerCase()] || "jpg";
+        }
+
+        function sanitizeSlug(str) {
+          return String(str || "")
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/^-+|-+$/g, "")
+            .slice(0, 40);
+        }
+
+        function dataUrlToBlob(dataUrl) {
+          const str = String(dataUrl || "");
+          const match = str.match(
+            /^data:([^;,]+)?(?:;charset=[^;,]+)?;base64,(.+)$/i
+          );
+          if (!match) return null;
+          const mime = (match[1] || "image/jpeg").toLowerCase();
+          const b64 = match[2].replace(/\s+/g, "");
+          const bin = atob(b64);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) {
+            bytes[i] = bin.charCodeAt(i);
+          }
+          return new Blob([bytes], { type: mime });
+        }
+
+        function buildPhotoFilename(entry, mime) {
+          const daySlug = sanitizeSlug(entry.dia) || "x";
+          const slug = sanitizeSlug(entry.title) || "recuerdo";
+          return (
+            "album-dia-" +
+            daySlug +
+            "-" +
+            slug +
+            "-" +
+            (Number(entry.idx) + 1) +
+            "." +
+            getExtFromMime(mime)
+          );
+        }
+
+        function entryToFileSync(entry) {
+          const dataUrl = state.photoCacheMem[entry.key];
+          if (!dataUrl) return null;
+          const blob = dataUrlToBlob(dataUrl);
+          if (!blob) return null;
+          const name = buildPhotoFilename(entry, blob.type);
+          return new File([blob], name, { type: blob.type });
+        }
+
+        function buildShareBatchKey(scopeId, entries) {
+          return scopeId + "|" + entries.map((e) => e.key).join(",");
+        }
+
+        function resetShareReadyState() {
+          state.shareReadyKey = "";
+          state.shareReadyFiles = null;
+        }
+
+        function setShareStatusEl(node, msg) {
+          if (!node) return;
+          if (!msg) {
+            node.textContent = "";
+            node.classList.add("hidden");
+            return;
+          }
+          node.textContent = msg;
+          node.classList.remove("hidden");
+        }
+
+        function formatShareButtonLabel(count) {
+          return count === 1
+            ? "Guardar / Compartir foto"
+            : "Guardar / Compartir " + count + " fotos";
+        }
+
+        function canShareFilesPayload(files) {
+          if (
+            !files ||
+            !files.length ||
+            typeof navigator.share !== "function" ||
+            typeof navigator.canShare !== "function"
+          ) {
+            return false;
+          }
+          try {
+            return navigator.canShare({ files: files });
+          } catch (e) {
+            return false;
+          }
+        }
+
+        async function invokeNativeShareFiles(files, statusEl) {
+          if (typeof navigator.share !== "function") {
+            setShareStatusEl(
+              statusEl,
+              "Tu navegador no admite compartir fotos. Mantén pulsada la foto para guardarla."
+            );
+            return;
+          }
+          if (
+            typeof navigator.canShare === "function" &&
+            !canShareFilesPayload(files)
+          ) {
+            setShareStatusEl(
+              statusEl,
+              files.length > 1
+                ? "Este navegador no admite compartir tantas fotos a la vez. Prueba desde una categoría o foto individual."
+                : "Este navegador no admite compartir esta foto. Mantén pulsada la imagen para guardarla."
+            );
+            return;
+          }
+          setShareStatusEl(statusEl, "");
+          try {
+            await navigator.share({ files: files });
+          } catch (err) {
+            if (err && err.name === "AbortError") {
+              return;
+            }
+            setShareStatusEl(
+              statusEl,
+              "No se pudo abrir la hoja de compartir en este dispositivo."
+            );
+          }
+        }
+
+        function updateAlbumShareButtonUI() {
+          if (!el.albumShareRow || !el.btnShareAlbum || !el.btnShareAlbumLabel) {
+            return;
+          }
+          const { items } = getAlbumFilteredEntries();
+          if (!items.length) {
+            el.albumShareRow.classList.add("hidden");
+            setShareStatusEl(el.albumShareStatus, "");
+            return;
+          }
+          const batchKey = buildShareBatchKey("album:" + state.albumFilter, items);
+          const isReady =
+            state.shareReadyKey === batchKey &&
+            Array.isArray(state.shareReadyFiles) &&
+            state.shareReadyFiles.length === items.length;
+          el.albumShareRow.classList.remove("hidden");
+          el.btnShareAlbum.classList.toggle("is-ready", isReady);
+          el.btnShareAlbum.disabled = state.sharePreparingKey === batchKey;
+          if (isReady) {
+            el.btnShareAlbumLabel.textContent =
+              items.length === 1
+                ? "Compartir foto"
+                : "Compartir " + items.length + " fotos";
+          } else {
+            el.btnShareAlbumLabel.textContent = formatShareButtonLabel(items.length);
+          }
+        }
+
+        async function handleBatchShareTap(scopeId, entries, btn, labelEl, statusEl) {
+          if (!entries || !entries.length) return;
+          const batchKey = buildShareBatchKey(scopeId, entries);
+          if (state.sharePreparingKey === batchKey) return;
+
+          setShareStatusEl(statusEl, "");
+
+          // Si ya preparamos los File en memoria y el usuario hace el segundo toque,
+          // llamamos a navigator.share de forma síncrona (activación transitoria iOS WebKit).
+          if (
+            state.shareReadyKey === batchKey &&
+            Array.isArray(state.shareReadyFiles) &&
+            state.shareReadyFiles.length === entries.length
+          ) {
+            const readyFiles = state.shareReadyFiles;
+            resetShareReadyState();
+            if (btn) btn.classList.remove("is-ready");
+            if (labelEl) labelEl.textContent = formatShareButtonLabel(entries.length);
+            await invokeNativeShareFiles(readyFiles, statusEl);
+            return;
+          }
+
+          // Si todas están ya en memoria, convertimos síncrono y abrimos la hoja directamente.
+          const missing = entries.filter((e) => !state.photoCacheMem[e.key]);
+          if (!missing.length) {
+            const files = [];
+            for (let i = 0; i < entries.length; i++) {
+              try {
+                const file = entryToFileSync(entries[i]);
+                if (file) files.push(file);
+              } catch (e) {}
+            }
+            if (!files.length) {
+              setShareStatusEl(statusEl, "No se pudieron preparar las fotos.");
+              return;
+            }
+            await invokeNativeShareFiles(files, statusEl);
+            return;
+          }
+
+          // Faltan fotos en memoria: preparamos primero (sin perder la activación en iOS).
+          state.sharePreparingKey = batchKey;
+          if (btn) {
+            btn.disabled = true;
+            btn.classList.remove("is-ready");
+          }
+          if (labelEl) {
+            labelEl.textContent = "Preparando 0 / " + entries.length + "…";
+          }
+
+          let doneCount = entries.length - missing.length;
+          if (labelEl) {
+            labelEl.textContent =
+              "Preparando " + doneCount + " / " + entries.length + "…";
+          }
+
+          for (let i = 0; i < missing.length; i++) {
+            const entry = missing[i];
+            const res = await fetchPhotoOnce(entry.pista, entry.idx);
+            if (res.ok && res.dataUrl) {
+              syncLoadedPhotoInDom(entry.dia, entry.idx, res.dataUrl);
+              doneCount++;
+              if (labelEl) {
+                labelEl.textContent =
+                  "Preparando " + doneCount + " / " + entries.length + "…";
+              }
+            } else if (res.error === "unauthorized") {
+              state.sharePreparingKey = "";
+              forceLogout("La contraseña cambió o no es válida.");
+              return;
+            }
+          }
+
+          state.sharePreparingKey = "";
+          if (!document.body.contains(btn)) return;
+          btn.disabled = false;
+
+          const preparedFiles = [];
+          for (let i = 0; i < entries.length; i++) {
+            try {
+              const file = entryToFileSync(entries[i]);
+              if (file) preparedFiles.push(file);
+            } catch (e) {}
+          }
+
+          if (!preparedFiles.length) {
+            if (labelEl) labelEl.textContent = formatShareButtonLabel(entries.length);
+            setShareStatusEl(
+              statusEl,
+              "No se pudieron descargar las fotos. Revisa tu conexión."
+            );
+            return;
+          }
+
+          state.shareReadyKey = batchKey;
+          state.shareReadyFiles = preparedFiles;
+          btn.classList.add("is-ready");
+          if (labelEl) {
+            labelEl.textContent =
+              preparedFiles.length === 1
+                ? "Compartir foto"
+                : "Compartir " + preparedFiles.length + " fotos";
+          }
+          setShareStatusEl(
+            statusEl,
+            "Listas. Toca de nuevo para abrir el menú de compartir."
+          );
+        }
+
+        function handleLightboxShareTap() {
+          const lb = state.lightbox;
+          const item = lb.items[lb.idx];
+          if (!item) return;
+          if (!state.photoCacheMem[item.key]) {
+            setShareStatusEl(
+              el.lbShareStatus,
+              "Espera a que termine de cargar la foto."
+            );
+            return;
+          }
+          let file = null;
+          try {
+            file = entryToFileSync(item);
+          } catch (e) {
+            file = null;
+          }
+          if (!file) {
+            setShareStatusEl(
+              el.lbShareStatus,
+              "No se pudo preparar esta foto."
+            );
+            return;
+          }
+          invokeNativeShareFiles([file], el.lbShareStatus);
+        }
+
+                /* ---------- IndexedDB para caché persistente de fotos ---------- */
         function openPhotoDB() {
           return new Promise((resolve) => {
             if (!("indexedDB" in window)) {
@@ -3130,6 +3574,8 @@
             el.albumChips.classList.add("hidden");
             el.albumChips.innerHTML = "";
             el.albumActions.classList.add("hidden");
+            el.albumShareRow.classList.add("hidden");
+            setShareStatusEl(el.albumShareStatus, "");
             el.albumContent.innerHTML =
               '<div class="card empty-state">' +
               '<div class="empty-icon" aria-hidden="true">' +
@@ -3205,6 +3651,8 @@
               const f = chip.getAttribute("data-filter") || "all";
               if (state.albumFilter === f) return;
               state.albumFilter = f;
+              resetShareReadyState();
+              setShareStatusEl(el.albumShareStatus, "");
               renderAlbum();
               try {
                 const activeEl = el.albumChips.querySelector(
@@ -3223,6 +3671,7 @@
 
           const activePool = getAlbumFilteredEntries().items;
           el.albumActions.classList.toggle("hidden", activePool.length < 2);
+          updateAlbumShareButtonUI();
 
           let html = "";
           if (state.albumFilter === "all") {
@@ -3563,7 +4012,18 @@
             for (let i = 0; i < numFotos; i++) {
               tiles.push(buildPhotoTileHtml(p, i));
             }
+            const sheetShareLabel = formatShareButtonLabel(numFotos);
             galleryHtml =
+              '<div class="share-row sheet-share-row' +
+              (justUnlocked ? " reveal-stagger delay-2" : "") +
+              '">' +
+              '<button type="button" id="sheet-share-btn" class="share-action-btn">' +
+              SHARE_SVG +
+              '<span id="sheet-share-label">' +
+              esc(sheetShareLabel) +
+              "</span></button>" +
+              '<div id="sheet-share-status" class="share-status hidden" aria-live="polite"></div>' +
+              "</div>" +
               '<div class="gallery ' +
               (numFotos === 1 ? "single" : "") +
               (justUnlocked ? " reveal-stagger delay-2" : "") +
@@ -3612,6 +4072,21 @@
           bindPhotoTiles(el.sheetBody, "sheet");
 
           if (numFotos > 0) {
+            const sheetShareBtn = document.getElementById("sheet-share-btn");
+            const sheetShareLabelEl = document.getElementById("sheet-share-label");
+            const sheetShareStatusEl = document.getElementById("sheet-share-status");
+            if (sheetShareBtn) {
+              sheetShareBtn.addEventListener("click", function () {
+                const entries = buildCategoryPhotoEntries(p);
+                handleBatchShareTap(
+                  "sheet:" + String(p.dia),
+                  entries,
+                  sheetShareBtn,
+                  sheetShareLabelEl,
+                  sheetShareStatusEl
+                );
+              });
+            }
             loadPhotosForDay(p);
           }
         }
@@ -4053,6 +4528,7 @@
 
           el.lbPrev.disabled = idx <= 0;
           el.lbNext.disabled = idx >= total - 1;
+          setShareStatusEl(el.lbShareStatus, "");
           syncLightboxFavUI(false);
           updateLightboxPlayUI();
 
@@ -4063,6 +4539,7 @@
           const cached = state.photoCacheMem[item.key];
           if (cached) {
             lb.loading = false;
+            el.lbShareBtn.disabled = false;
             setLightboxLoader(false);
             displayLightboxImage(cached, animMode || "fade");
             preloadNextLightboxItem();
@@ -4071,6 +4548,7 @@
           }
 
           lb.loading = true;
+          el.lbShareBtn.disabled = true;
           el.lbImg.classList.add("hidden");
           el.lbImg.removeAttribute("src");
           setLightboxLoader(true, "Cargando foto…", false);
@@ -4080,6 +4558,7 @@
           lb.loading = false;
 
           if (res.ok && res.dataUrl) {
+            el.lbShareBtn.disabled = false;
             syncLoadedPhotoInDom(item.dia, item.idx, res.dataUrl);
             setLightboxLoader(false);
             displayLightboxImage(res.dataUrl, animMode || "fade");
@@ -4156,6 +4635,8 @@
           el.lbImg.style.opacity = "";
           el.lbImg.removeAttribute("src");
           el.lbImg.classList.add("hidden");
+          setShareStatusEl(el.lbShareStatus, "");
+          el.lbShareBtn.disabled = false;
           setLightboxLoader(false);
           document.body.classList.remove("lightbox-open");
         }
@@ -4202,6 +4683,17 @@
 
         el.btnSlideshow.addEventListener("click", startSlideshowFromAlbum);
         el.btnRandom.addEventListener("click", openRandomFromAlbum);
+        el.btnShareAlbum.addEventListener("click", function () {
+          const { items } = getAlbumFilteredEntries();
+          handleBatchShareTap(
+            "album:" + state.albumFilter,
+            items,
+            el.btnShareAlbum,
+            el.btnShareAlbumLabel,
+            el.albumShareStatus
+          );
+        });
+        el.lbShareBtn.addEventListener("click", handleLightboxShareTap);
         el.lbClose.addEventListener("click", closeLightbox);
         el.lbPlayBtn.addEventListener("click", toggleSlideshow);
         el.lbFavBtn.addEventListener("click", function () {
@@ -4420,6 +4912,8 @@
           state.photoInflight = {};
           state.albumFilter = "all";
           state.lastRandomKey = "";
+          state.sharePreparingKey = "";
+          resetShareReadyState();
           localStorage.removeItem(TOKEN_KEY);
           showLogin(msg || "");
         }
