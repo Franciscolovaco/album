@@ -6256,7 +6256,8 @@
             if (Array.isArray(data.perfiles)) {
               state.profiles = normalizeProfiles(data.perfiles);
             }
-            loadAllAvatars();
+            await loadAllAvatars();
+            if (!state.token) return false;
             if (data.favoritos && typeof data.favoritos === "object") {
               mergeServerFavs(data.favoritos);
             }
@@ -6324,7 +6325,8 @@
             if (Array.isArray(data.perfiles)) {
               state.profiles = normalizeProfiles(data.perfiles);
             }
-            loadAllAvatars();
+            await loadAllAvatars();
+            if (!state.token) return;
             if (data.favoritos && typeof data.favoritos === "object") {
               mergeServerFavs(data.favoritos);
             }
