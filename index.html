@@ -156,8 +156,50 @@
 
       .header-actions {
         display: flex;
+        align-items: center;
         gap: 8px;
         flex-shrink: 0;
+      }
+
+      .profile-btn {
+        border: 1px solid var(--border);
+        background: var(--paper);
+        color: var(--ink);
+        border-radius: 999px;
+        width: 38px;
+        height: 38px;
+        padding: 2px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        box-shadow: 0 2px 6px rgba(74, 49, 34, 0.05);
+        overflow: hidden;
+      }
+
+      .profile-btn:active {
+        transform: scale(0.95);
+      }
+
+      .profile-btn-avatar {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--serif);
+        font-size: 0.92rem;
+        font-weight: 700;
+        color: #fffdf9;
+        overflow: hidden;
+      }
+
+      .profile-btn-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
       }
 
       .icon-btn {
@@ -240,6 +282,102 @@
         font-size: 0.95rem;
         line-height: 1.45;
         margin: 0 0 22px;
+      }
+
+      /* ---------- Selector de Perfil (Etapa F-4) ---------- */
+      .profile-card {
+        margin-top: 7vh;
+        text-align: center;
+        padding: 30px 20px 26px;
+      }
+
+      .profile-card h1 {
+        font-family: var(--serif);
+        font-size: 1.65rem;
+        margin: 0 0 8px;
+      }
+
+      .profile-card p {
+        color: var(--muted);
+        font-size: 0.94rem;
+        line-height: 1.45;
+        margin: 0 0 22px;
+      }
+
+      .profile-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+        max-width: 340px;
+        margin: 0 auto;
+      }
+
+      .profile-choice {
+        border: 1.5px solid var(--border);
+        background: #fbf7f0;
+        border-radius: 20px;
+        padding: 16px 10px 14px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        cursor: pointer;
+        color: var(--ink);
+        font-family: inherit;
+        transition: transform 0.14s ease, border-color 0.16s ease,
+          box-shadow 0.16s ease, background 0.16s ease;
+      }
+
+      .profile-choice:active {
+        transform: scale(0.95);
+      }
+
+      .profile-choice.is-selected {
+        border-color: var(--accent);
+        background: var(--accent-soft);
+        box-shadow: 0 6px 16px rgba(192, 107, 78, 0.18);
+      }
+
+      .profile-choice-avatar {
+        width: 82px;
+        height: 82px;
+        border-radius: 50%;
+        border: 3px solid #fffdf9;
+        box-shadow: 0 6px 16px rgba(74, 49, 34, 0.16);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--serif);
+        font-size: 2rem;
+        font-weight: 700;
+        color: #fffdf9;
+        overflow: hidden;
+      }
+
+      .profile-choice-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .profile-choice-name {
+        font-family: var(--serif);
+        font-size: 1.05rem;
+        font-weight: 700;
+        line-height: 1.2;
+      }
+
+      .profile-cancel-btn {
+        margin-top: 18px;
+        background: transparent;
+        border: 0;
+        color: var(--muted);
+        font-size: 0.9rem;
+        font-weight: 600;
+        cursor: pointer;
+        padding: 8px 14px;
+        font-family: var(--sans);
       }
 
       .input {
@@ -601,6 +739,10 @@
         color: var(--heart);
       }
 
+      .chip-btn.is-common-chip:not(.active) svg {
+        color: var(--gold);
+      }
+
       .chip-count {
         font-size: 0.74rem;
         font-weight: 700;
@@ -725,7 +867,7 @@
         grid-template-columns: 1fr;
       }
 
-      /* ---------- Tiles de foto y botón de favorita ---------- */
+      /* ---------- Tiles de foto, botón de favorita y mini-avatares ---------- */
       .photo-tile {
         position: relative;
         border-radius: 10px;
@@ -775,12 +917,64 @@
         font-weight: 600;
       }
 
-      .fav-btn {
+      .tile-fav-cluster {
         position: absolute;
         top: 6px;
         right: 6px;
-        width: 32px;
-        height: 32px;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        z-index: 3;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.16s ease;
+      }
+
+      .photo-tile.has-img .tile-fav-cluster {
+        opacity: 1;
+      }
+
+      .fav-avatar-stack {
+        display: inline-flex;
+        align-items: center;
+        pointer-events: none;
+      }
+
+      .fav-avatar-stack:empty {
+        display: none;
+      }
+
+      .mini-avatar {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        border: 1.5px solid #fffdf9;
+        color: #fffdf9;
+        font-family: var(--serif);
+        font-size: 0.62rem;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        box-shadow: 0 2px 5px rgba(34, 24, 19, 0.28);
+        flex-shrink: 0;
+      }
+
+      .fav-avatar-stack .mini-avatar + .mini-avatar {
+        margin-left: -6px;
+      }
+
+      .mini-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .fav-btn {
+        width: 30px;
+        height: 30px;
         border-radius: 50%;
         border: 1px solid rgba(255, 253, 249, 0.7);
         background: rgba(34, 24, 19, 0.36);
@@ -792,21 +986,18 @@
         justify-content: center;
         padding: 0;
         cursor: pointer;
-        z-index: 3;
-        opacity: 0;
         pointer-events: none;
-        transition: opacity 0.16s ease, background 0.15s ease,
-          border-color 0.15s ease, transform 0.12s ease;
+        transition: background 0.15s ease, border-color 0.15s ease,
+          transform 0.12s ease;
       }
 
       .photo-tile.has-img .fav-btn {
-        opacity: 1;
         pointer-events: auto;
       }
 
       .fav-btn svg {
-        width: 16px;
-        height: 16px;
+        width: 15px;
+        height: 15px;
         fill: transparent;
         stroke: #fffdf9;
         stroke-width: 2;
@@ -1330,7 +1521,7 @@
         transform: scale(0.94);
       }
 
-      /* ---------- Lightbox mejorado (Etapa 4) ---------- */
+      /* ---------- Lightbox mejorado (Etapa 4 + F-4) ---------- */
       .lightbox {
         position: fixed;
         inset: 0;
@@ -1402,6 +1593,24 @@
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
+      }
+
+      .lb-fav-info {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 24px;
+        padding: 0 12px 6px;
+        color: rgba(255, 250, 242, 0.9);
+        font-size: 0.78rem;
+        z-index: 2;
+      }
+
+      .lb-fav-info .fav-avatar-stack .mini-avatar {
+        width: 22px;
+        height: 22px;
+        border-color: rgba(25, 19, 16, 0.85);
       }
 
       .lb-actions {
@@ -1723,7 +1932,8 @@
         .lb-progress,
         .lightbox,
         .btn,
-        .share-action-btn {
+        .share-action-btn,
+        .profile-choice {
           transition: none !important;
         }
       }
@@ -1760,6 +1970,23 @@
         <div id="login-error" class="feedback error hidden"></div>
       </section>
 
+      <!-- Vista de selección de perfil (Etapa F-4) -->
+      <section id="profile-view" class="card profile-card hidden">
+        <h1>¿Quién eres?</h1>
+        <p>
+          Elige tu perfil para guardar tus fotos favoritas y ver las que
+          compartís en familia.
+        </p>
+        <div id="profile-grid" class="profile-grid"></div>
+        <button
+          id="profile-cancel-btn"
+          class="profile-cancel-btn hidden"
+          type="button"
+        >
+          Volver al álbum
+        </button>
+      </section>
+
       <!-- Vista principal -->
       <section id="app-view" class="hidden">
         <header class="header">
@@ -1768,6 +1995,15 @@
             <span id="summary-pill" class="summary-pill hidden"></span>
           </div>
           <div class="header-actions">
+            <button
+              id="profile-btn"
+              class="profile-btn"
+              type="button"
+              title="Cambiar perfil"
+              aria-label="Cambiar perfil"
+            >
+              <span id="profile-btn-avatar" class="profile-btn-avatar"></span>
+            </button>
             <button
               id="refresh-btn"
               class="icon-btn"
@@ -2000,7 +2236,7 @@
     <!-- Capa de confeti para celebración -->
     <div id="confetti-layer" class="confetti-layer" aria-hidden="true"></div>
 
-    <!-- Visor mejorado a pantalla completa (swipe, favorita, slideshow, al azar) -->
+    <!-- Visor mejorado a pantalla completa (swipe, favorita, Slideshow, al azar) -->
     <div
       id="lightbox"
       class="lightbox hidden"
@@ -2083,6 +2319,11 @@
       </div>
 
       <div
+        id="lb-fav-info"
+        class="lb-fav-info hidden"
+        aria-live="polite"
+      ></div>
+      <div
         id="lb-share-status"
         class="lb-share-status hidden"
         aria-live="polite"
@@ -2159,10 +2400,21 @@
         const API_URL =
           "https://script.google.com/macros/s/AKfycbyVE1M31uL1ure50IEnVpaXKvyRvk2ceDdO8gmt140K5OGpinv4WOU76oK9vZxc4O9big/exec";
         const TOKEN_KEY = "album_sorpresa_token";
-        const FAVS_KEY = "album_sorpresa_favs_v1";
+        const PROFILE_KEY = "album_sorpresa_profile_v1";
+        const FAVS_KEY_V2 = "album_sorpresa_favs_v2";
+        const FAV_QUEUE_KEY = "album_sorpresa_fav_queue_v1";
         const DB_NAME = "album-sorpresa-cache-v1";
         const STORE_NAME = "photos";
         const SLIDESHOW_MS = 4500;
+        const PHOTO_BATCH_SIZE = 5;
+        const PHOTO_MAX_CONCURRENT_BATCHES = 3;
+
+        const DEFAULT_PROFILES = [
+          { id: "paco", nombre: "Paco", color: "#C06B4E", orden: 1 },
+          { id: "angeles", nombre: "Ángeles", color: "#3A6B4F", orden: 2 },
+          { id: "curro", nombre: "Curro", color: "#5C768D", orden: 3 },
+          { id: "alejandra", nombre: "Alejandra", color: "#B0843B", orden: 4 },
+        ];
 
         const HEART_SVG =
           '<svg viewBox="0 0 24 24" aria-hidden="true">' +
@@ -2172,6 +2424,14 @@
         const LB_HEART_SVG =
           '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
           '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />' +
+          "</svg>";
+
+        const USERS_SVG =
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+          '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />' +
+          '<circle cx="9" cy="7" r="4" />' +
+          '<path d="M23 21v-2a4 4 0 0 0-3-3.87" />' +
+          '<path d="M16 3.13a4 4 0 0 1 0 7.75" />' +
           "</svg>";
 
         const PLAY_SVG =
@@ -2192,24 +2452,58 @@
           '<line x1="12" y1="2" x2="12" y2="15" />' +
           "</svg>";
 
-        function loadFavorites() {
+        function loadProfileId() {
           try {
-            const raw = localStorage.getItem(FAVS_KEY);
-            if (!raw) return new Set();
-            const parsed = JSON.parse(raw);
-            if (!Array.isArray(parsed)) return new Set();
-            return new Set(parsed.map(String));
+            return String(localStorage.getItem(PROFILE_KEY) || "").trim();
           } catch (e) {
-            return new Set();
+            return "";
+          }
+        }
+
+        function loadFavoritesByProfile() {
+          try {
+            const raw = localStorage.getItem(FAVS_KEY_V2);
+            if (!raw) return {};
+            const parsed = JSON.parse(raw);
+            if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+              return {};
+            }
+            const out = {};
+            Object.keys(parsed).forEach((pid) => {
+              if (Array.isArray(parsed[pid])) {
+                out[String(pid)] = parsed[pid].map(String);
+              }
+            });
+            return out;
+          } catch (e) {
+            return {};
+          }
+        }
+
+        function loadFavQueue() {
+          try {
+            const raw = localStorage.getItem(FAV_QUEUE_KEY);
+            if (!raw) return [];
+            const parsed = JSON.parse(raw);
+            return Array.isArray(parsed) ? parsed : [];
+          } catch (e) {
+            return [];
           }
         }
 
         const state = {
           token: localStorage.getItem(TOKEN_KEY) || "",
           pistas: [],
+          profiles: DEFAULT_PROFILES.slice(),
+          activeProfileId: loadProfileId(),
+          selectingProfile: false,
+          avatarCacheMem: {}, // profileId -> dataUrl
+          avatarVersionMem: {}, // profileId -> avatar_version
+          favsByProfile: loadFavoritesByProfile(), // { paco: ["id1", ...], ... }
+          favQueue: loadFavQueue(), // [{ perfil, foto_id, active, ts }]
+          flushingFavQueue: false,
           activeTab: "trail",
-          albumFilter: "all", // "all" | "favs" | "dia:<id>"
-          favorites: loadFavorites(),
+          albumFilter: "all", // "all" | "favs" | "common" | "dia:<id>"
           activeDia: null,
           sheetCloseTimer: null,
           confettiTimer: null,
@@ -2244,6 +2538,11 @@
           loginBtn: document.getElementById("login-btn"),
           loginError: document.getElementById("login-error"),
           tokenInput: document.getElementById("token-input"),
+          profileView: document.getElementById("profile-view"),
+          profileGrid: document.getElementById("profile-grid"),
+          profileCancelBtn: document.getElementById("profile-cancel-btn"),
+          profileBtn: document.getElementById("profile-btn"),
+          profileBtnAvatar: document.getElementById("profile-btn-avatar"),
           appView: document.getElementById("app-view"),
           bottomNav: document.getElementById("bottom-nav"),
           navTrailBtn: document.getElementById("nav-trail-btn"),
@@ -2283,6 +2582,7 @@
           lbSub: document.getElementById("lb-sub"),
           lbPlayBtn: document.getElementById("lb-play-btn"),
           lbFavBtn: document.getElementById("lb-fav-btn"),
+          lbFavInfo: document.getElementById("lb-fav-info"),
           lbShareBtn: document.getElementById("lb-share-btn"),
           lbShareStatus: document.getElementById("lb-share-status"),
           lbClose: document.getElementById("lb-close"),
@@ -2298,18 +2598,333 @@
         el.lbFavBtn.innerHTML = LB_HEART_SVG;
         el.lbPlayBtn.innerHTML = PLAY_SVG;
 
-        /* ---------- Favoritas locales (localStorage) ---------- */
-        function saveFavorites() {
+        /* ---------- Perfiles y Avatares (Etapa F-4) ---------- */
+        function getProfileById(id) {
+          const target = String(id || "");
+          return (
+            state.profiles.find((p) => String(p.id) === target) || null
+          );
+        }
+
+        function getActiveProfile() {
+          return getProfileById(state.activeProfileId);
+        }
+
+        function getProfileInitial(profile) {
+          if (!profile || !profile.nombre) return "?";
+          return String(profile.nombre).trim().charAt(0).toUpperCase() || "?";
+        }
+
+        function saveProfileId(id) {
+          state.activeProfileId = String(id || "").trim();
+          try {
+            if (state.activeProfileId) {
+              localStorage.setItem(PROFILE_KEY, state.activeProfileId);
+            } else {
+              localStorage.removeItem(PROFILE_KEY);
+            }
+          } catch (e) {}
+        }
+
+        function normalizeProfiles(list) {
+          if (!Array.isArray(list) || !list.length) {
+            return DEFAULT_PROFILES.slice();
+          }
+          return list
+            .filter((p) => p && p.id)
+            .map((p, i) => ({
+              id: String(p.id).trim(),
+              nombre: String(p.nombre || p.id).trim(),
+              color: String(p.color || "#9a7b66").trim(),
+              orden: Number(p.orden !== undefined ? p.orden : i + 1),
+              tiene_avatar: Boolean(
+                p.tiene_avatar !== undefined ? p.tiene_avatar : p.has_avatar
+              ),
+              avatar_version: String(p.avatar_version || ""),
+            }))
+            .sort((a, b) => a.orden - b.orden);
+        }
+
+        function renderAvatarInnerHtml(profile) {
+          if (!profile) return "?";
+          const cached = state.avatarCacheMem[profile.id];
+          if (cached) {
+            return (
+              '<img src="' +
+              esc(cached) +
+              '" alt="' +
+              esc(profile.nombre) +
+              '" />'
+            );
+          }
+          return esc(getProfileInitial(profile));
+        }
+
+        function renderHeaderProfileBtn() {
+          const p = getActiveProfile();
+          if (!el.profileBtnAvatar) return;
+          if (!p) {
+            el.profileBtnAvatar.style.background = "#9a7b66";
+            el.profileBtnAvatar.textContent = "?";
+            el.profileBtn.setAttribute("aria-label", "Elegir perfil");
+            return;
+          }
+          el.profileBtnAvatar.style.background = p.color || "#9a7b66";
+          el.profileBtnAvatar.innerHTML = renderAvatarInnerHtml(p);
+          el.profileBtn.setAttribute(
+            "aria-label",
+            "Perfil actual: " + p.nombre + ". Cambiar perfil"
+          );
+          el.profileBtn.setAttribute("title", "Perfil: " + p.nombre);
+        }
+
+        function renderProfilePicker() {
+          const canCancel = Boolean(getActiveProfile());
+          el.profileCancelBtn.classList.toggle("hidden", !canCancel);
+          el.profileGrid.innerHTML = state.profiles
+            .map((p) => {
+              const selected = p.id === state.activeProfileId;
+              return (
+                '<button type="button" class="profile-choice' +
+                (selected ? " is-selected" : "") +
+                '" data-profile-id="' +
+                esc(p.id) +
+                '">' +
+                '<span class="profile-choice-avatar" style="background:' +
+                esc(p.color || "#9a7b66") +
+                '">' +
+                renderAvatarInnerHtml(p) +
+                "</span>" +
+                '<span class="profile-choice-name">' +
+                esc(p.nombre) +
+                "</span>" +
+                "</button>"
+              );
+            })
+            .join("");
+
+          el.profileGrid
+            .querySelectorAll(".profile-choice")
+            .forEach((btn) => {
+              btn.addEventListener("click", () => {
+                const pid = btn.getAttribute("data-profile-id");
+                selectProfile(pid);
+              });
+            });
+        }
+
+        function showProfilePicker(isManualSwitch) {
+          closeSheet(true);
+          closeLightbox();
+          state.selectingProfile = true;
+          el.loginView.classList.add("hidden");
+          el.appView.classList.add("hidden");
+          el.bottomNav.classList.add("hidden");
+          el.profileView.classList.remove("hidden");
+          renderProfilePicker();
+          if (isManualSwitch) {
+            window.scrollTo({ top: 0, behavior: "auto" });
+          }
+        }
+
+        function selectProfile(pid) {
+          const p = getProfileById(pid);
+          if (!p) return;
+          saveProfileId(p.id);
+          state.selectingProfile = false;
+          el.profileView.classList.add("hidden");
+          showApp();
+          renderHeaderProfileBtn();
+          renderTrail();
+          if (state.activeTab === "album") {
+            renderAlbum();
+          }
+          flushFavQueue();
+          window.scrollTo({ top: 0, behavior: "auto" });
+        }
+
+        el.profileBtn.addEventListener("click", () => showProfilePicker(true));
+        el.profileCancelBtn.addEventListener("click", () => {
+          if (!getActiveProfile()) return;
+          state.selectingProfile = false;
+          el.profileView.classList.add("hidden");
+          showApp();
+        });
+
+        /* ---------- Favoritas sincronizadas por foto_id (Etapa F-4) ---------- */
+        function saveFavoritesToStorage() {
           try {
             localStorage.setItem(
-              FAVS_KEY,
-              JSON.stringify(Array.from(state.favorites))
+              FAVS_KEY_V2,
+              JSON.stringify(state.favsByProfile)
             );
           } catch (e) {}
         }
 
-        function isFav(dia, idx) {
-          return state.favorites.has(String(dia) + ":" + Number(idx));
+        function saveFavQueue() {
+          try {
+            localStorage.setItem(FAV_QUEUE_KEY, JSON.stringify(state.favQueue));
+          } catch (e) {}
+        }
+
+        function getPhotoId(p, idx) {
+          if (p && Array.isArray(p.foto_ids) && p.foto_ids[idx]) {
+            return String(p.foto_ids[idx]);
+          }
+          return "";
+        }
+
+        function getProfileFavSet(profileId) {
+          const arr = state.favsByProfile[String(profileId || "")];
+          return new Set(Array.isArray(arr) ? arr.map(String) : []);
+        }
+
+        function getWhoFavorited(fotoId) {
+          if (!fotoId) return [];
+          const fid = String(fotoId);
+          return state.profiles.filter((p) =>
+            getProfileFavSet(p.id).has(fid)
+          );
+        }
+
+        function isFavByActive(fotoId) {
+          if (!fotoId || !state.activeProfileId) return false;
+          return getProfileFavSet(state.activeProfileId).has(String(fotoId));
+        }
+
+        function buildFavAvatarStackHtml(profilesList) {
+          if (!profilesList || !profilesList.length) return "";
+          return profilesList
+            .map(
+              (p) =>
+                '<span class="mini-avatar" style="background:' +
+                esc(p.color || "#9a7b66") +
+                '" title="' +
+                esc(p.nombre) +
+                '">' +
+                renderAvatarInnerHtml(p) +
+                "</span>"
+            )
+            .join("");
+        }
+
+        function getQueueOpActive(op) {
+          if (!op) return false;
+          return op.active !== undefined ? Boolean(op.active) : Boolean(op.fav);
+        }
+
+        function enqueueFavChange(perfil, fotoId, active) {
+          if (!perfil || !fotoId) return;
+          const pStr = String(perfil);
+          const fStr = String(fotoId);
+          // Mantener solo el último estado deseado para el mismo (perfil, foto_id)
+          state.favQueue = state.favQueue.filter(
+            (op) => !(op.perfil === pStr && op.foto_id === fStr)
+          );
+          state.favQueue.push({
+            perfil: pStr,
+            foto_id: fStr,
+            active: Boolean(active),
+            ts: Date.now(),
+          });
+          saveFavQueue();
+        }
+
+        async function flushFavQueue() {
+          if (state.flushingFavQueue || !state.token || !state.favQueue.length) {
+            return;
+          }
+          state.flushingFavQueue = true;
+          try {
+            while (state.favQueue.length && state.token) {
+              const op = state.favQueue[0];
+              try {
+                const res = await apiPost({
+                  action: "fav_set",
+                  perfil: op.perfil,
+                  foto_id: op.foto_id,
+                  active: getQueueOpActive(op),
+                });
+                if (!res || !res.ok) {
+                  if (res && res.error === "unauthorized") {
+                    handleUnauthorizedOnce();
+                    return;
+                  }
+                  if (
+                    res &&
+                    (res.error === "forbidden" || res.error === "bad_params")
+                  ) {
+                    console.warn("fav_set descartado:", res.error);
+                    state.favQueue.shift();
+                    saveFavQueue();
+                    continue;
+                  }
+                  console.warn("fav_set error:", res && res.error);
+                  break;
+                }
+                state.favQueue.shift();
+                saveFavQueue();
+              } catch (e) {
+                break;
+              }
+            }
+          } finally {
+            state.flushingFavQueue = false;
+          }
+        }
+
+        function mergeServerFavs(serverFavsMap) {
+          if (!serverFavsMap || typeof serverFavsMap !== "object") return;
+          const next = {};
+          state.profiles.forEach((p) => {
+            const arr = Array.isArray(serverFavsMap[p.id])
+              ? serverFavsMap[p.id].map(String)
+              : [];
+            next[p.id] = arr;
+          });
+          // Reaplicar encima cualquier operación pendiente en cola local
+          state.favQueue.forEach((op) => {
+            if (!op || !op.perfil || !op.foto_id) return;
+            const s = new Set(next[op.perfil] || []);
+            if (getQueueOpActive(op)) s.add(String(op.foto_id));
+            else s.delete(String(op.foto_id));
+            next[op.perfil] = Array.from(s);
+          });
+          state.favsByProfile = next;
+          saveFavoritesToStorage();
+        }
+
+        async function loadFavsFromServer() {
+          if (!state.token) return;
+          try {
+            const favRes = await apiPost({ action: "fav_listar" });
+            if (favRes && favRes.ok && favRes.favoritos) {
+              mergeServerFavs(favRes.favoritos);
+            } else if (favRes && favRes.error === "unauthorized") {
+              handleUnauthorizedOnce();
+              return;
+            }
+          } catch (e) {}
+        }
+
+        function refreshProfilesAndFavsUI() {
+          renderHeaderProfileBtn();
+          if (state.selectingProfile) {
+            renderProfilePicker();
+          }
+          refreshAllFavUIInDom();
+          if (state.activeTab === "album") {
+            updateFavChipCounts();
+          }
+        }
+
+        async function syncProfilesAndFavs() {
+          if (!state.token) return;
+          // Vaciar primero cola local antes de leer estado del servidor
+          await flushFavQueue();
+          await loadFavsFromServer();
+          refreshProfilesAndFavsUI();
+          loadAllAvatars();
         }
 
         function getUnlockedWithPhotos() {
@@ -2327,6 +2942,7 @@
             entries.push({
               dia: String(p.dia),
               idx: i,
+              foto_id: getPhotoId(p, i),
               total: total,
               title: title,
               fecha: String(p.fecha || ""),
@@ -2345,11 +2961,47 @@
           return entries;
         }
 
+        function getMyFavEntries(all) {
+          const pool = all || getUnlockedPhotoEntries();
+          const mySet = getProfileFavSet(state.activeProfileId);
+          return pool.filter((e) => e.foto_id && mySet.has(e.foto_id));
+        }
+
+        function getCommonEntries(all) {
+          const pool = all || getUnlockedPhotoEntries();
+          const withCounts = [];
+          pool.forEach((e) => {
+            if (!e.foto_id) return;
+            const who = getWhoFavorited(e.foto_id);
+            if (who.length >= 2) {
+              withCounts.push({ entry: e, count: who.length });
+            }
+          });
+          // Orden: más corazones primero (4 -> 3 -> 2), desempate dia desc, idx asc
+          withCounts.sort((a, b) => {
+            if (b.count !== a.count) return b.count - a.count;
+            const da = Number(a.entry.dia);
+            const db = Number(b.entry.dia);
+            if (!isNaN(da) && !isNaN(db) && db !== da) return db - da;
+            if (a.entry.dia !== b.entry.dia) {
+              return String(b.entry.dia).localeCompare(String(a.entry.dia));
+            }
+            return a.entry.idx - b.entry.idx;
+          });
+          return withCounts.map((x) => x.entry);
+        }
+
         function getAlbumFilteredEntries() {
           const all = getUnlockedPhotoEntries();
           if (state.albumFilter === "favs") {
             return {
-              items: all.filter((e) => state.favorites.has(e.key)),
+              items: getMyFavEntries(all),
+              multiCategory: true,
+            };
+          }
+          if (state.albumFilter === "common") {
+            return {
+              items: getCommonEntries(all),
               multiCategory: true,
             };
           }
@@ -2366,16 +3018,15 @@
           return { items: all, multiCategory: true };
         }
 
-        function getFavCount() {
-          return getUnlockedPhotoEntries().filter((e) =>
-            state.favorites.has(e.key)
-          ).length;
-        }
-
-        function updateFavChipCount() {
-          const badge = document.getElementById("fav-chip-count");
-          if (badge) {
-            badge.textContent = String(getFavCount());
+        function updateFavChipCounts() {
+          const all = getUnlockedPhotoEntries();
+          const favBadge = document.getElementById("fav-chip-count");
+          if (favBadge) {
+            favBadge.textContent = String(getMyFavEntries(all).length);
+          }
+          const commonBadge = document.getElementById("common-chip-count");
+          if (commonBadge) {
+            commonBadge.textContent = String(getCommonEntries(all).length);
           }
         }
 
@@ -2383,7 +3034,8 @@
           const lb = state.lightbox;
           const item = lb.items[lb.idx];
           if (!item) return;
-          const fav = isFav(item.dia, item.idx);
+          const fid = item.foto_id || getPhotoId(item.pista, item.idx);
+          const fav = isFavByActive(fid);
           el.lbFavBtn.classList.toggle("is-fav", fav);
           el.lbFavBtn.setAttribute("aria-pressed", fav ? "true" : "false");
           el.lbFavBtn.setAttribute(
@@ -2395,30 +3047,59 @@
             void el.lbFavBtn.offsetWidth;
             el.lbFavBtn.classList.add("just-popped");
           }
+
+          if (el.lbFavInfo) {
+            const who = getWhoFavorited(fid);
+            if (!who.length) {
+              el.lbFavInfo.innerHTML = "";
+              el.lbFavInfo.classList.add("hidden");
+            } else {
+              const names = who.map((p) => p.nombre).join(", ");
+              el.lbFavInfo.innerHTML =
+                '<span class="fav-avatar-stack">' +
+                buildFavAvatarStackHtml(who) +
+                "</span>" +
+                "<span>Favorita de " +
+                esc(names) +
+                "</span>";
+              el.lbFavInfo.classList.remove("hidden");
+            }
+          }
         }
 
-        function syncFavoriteButtons(dia, idx, nowFav) {
+        function syncFavoriteButtonsForPhoto(fotoId, dia, idx, animate) {
           const d = String(dia);
           const i = String(Number(idx));
+          const fid = fotoId || "";
+          const nowFav = isFavByActive(fid);
+          const who = getWhoFavorited(fid);
+
           document
             .querySelectorAll(
-              '.fav-btn[data-fav-dia="' +
+              '.tile-fav-cluster[data-cluster-dia="' +
                 CSS.escape(d) +
-                '"][data-fav-idx="' +
+                '"][data-cluster-idx="' +
                 CSS.escape(i) +
                 '"]'
             )
-            .forEach((btn) => {
-              btn.classList.toggle("is-fav", nowFav);
-              btn.setAttribute("aria-pressed", nowFav ? "true" : "false");
-              btn.setAttribute(
-                "aria-label",
-                nowFav ? "Quitar de favoritas" : "Añadir a favoritas"
-              );
-              if (nowFav && !prefersReducedMotion()) {
-                btn.classList.remove("just-popped");
-                void btn.offsetWidth;
-                btn.classList.add("just-popped");
+            .forEach((cluster) => {
+              const stack = cluster.querySelector(".fav-avatar-stack");
+              if (stack) {
+                stack.innerHTML = buildFavAvatarStackHtml(who);
+              }
+              const btn = cluster.querySelector(".fav-btn");
+              if (btn) {
+                btn.classList.toggle("is-fav", nowFav);
+                btn.setAttribute("aria-pressed", nowFav ? "true" : "false");
+                btn.setAttribute(
+                  "aria-label",
+                  nowFav ? "Quitar de favoritas" : "Añadir a favoritas"
+                );
+                if (animate && nowFav && !prefersReducedMotion()) {
+                  btn.classList.remove("just-popped");
+                  void btn.offsetWidth;
+                  btn.classList.add("just-popped");
+                }
               }
             });
 
@@ -2426,29 +3107,61 @@
           if (lb.open && lb.items[lb.idx]) {
             const cur = lb.items[lb.idx];
             if (cur.dia === d && String(cur.idx) === i) {
-              syncLightboxFavUI(true);
+              syncLightboxFavUI(animate);
             }
           }
         }
 
-        function toggleFav(dia, idx) {
-          const key = String(dia) + ":" + Number(idx);
-          const nowFav = !state.favorites.has(key);
-          if (nowFav) {
-            state.favorites.add(key);
-          } else {
-            state.favorites.delete(key);
+        function refreshAllFavUIInDom() {
+          document.querySelectorAll(".tile-fav-cluster").forEach((cluster) => {
+            const dia = cluster.getAttribute("data-cluster-dia");
+            const idx = Number(cluster.getAttribute("data-cluster-idx"));
+            const p = (state.pistas || []).find(
+              (item) => String(item.dia) === String(dia)
+            );
+            const fid = getPhotoId(p, idx);
+            syncFavoriteButtonsForPhoto(fid, dia, idx, false);
+          });
+          if (state.lightbox.open) {
+            syncLightboxFavUI(false);
           }
-          saveFavorites();
-          syncFavoriteButtons(dia, idx, nowFav);
-          if (state.albumFilter === "favs") {
+        }
+
+        function toggleFav(dia, idx) {
+          const p = (state.pistas || []).find(
+            (item) => String(item.dia) === String(dia)
+          );
+          const fid = getPhotoId(p, idx);
+          if (!fid) return false;
+          if (!state.activeProfileId) {
+            showProfilePicker(true);
+            return false;
+          }
+
+          const pid = state.activeProfileId;
+          const set = getProfileFavSet(pid);
+          const nowFav = !set.has(fid);
+          if (nowFav) set.add(fid);
+          else set.delete(fid);
+
+          state.favsByProfile[pid] = Array.from(set);
+          saveFavoritesToStorage();
+
+          syncFavoriteButtonsForPhoto(fid, dia, idx, true);
+          if (state.albumFilter === "favs" || state.albumFilter === "common") {
             resetShareReadyState();
           }
-          if (state.activeTab === "album" && state.albumFilter === "favs") {
+          if (
+            state.activeTab === "album" &&
+            (state.albumFilter === "favs" || state.albumFilter === "common")
+          ) {
             renderAlbum();
           } else {
-            updateFavChipCount();
+            updateFavChipCounts();
           }
+
+          enqueueFavChange(pid, fid, nowFav);
+          flushFavQueue();
           return nowFav;
         }
 
@@ -2670,27 +3383,49 @@
             labelEl.textContent = "Preparando 0 / " + entries.length + "…";
           }
 
-          let doneCount = entries.length - missing.length;
+          const countedKeys = new Set();
+          entries.forEach((e) => {
+            if (state.photoCacheMem[e.key]) countedKeys.add(e.key);
+          });
           if (labelEl) {
             labelEl.textContent =
-              "Preparando " + doneCount + " / " + entries.length + "…";
+              "Preparando " + countedKeys.size + " / " + entries.length + "…";
           }
 
-          for (let i = 0; i < missing.length; i++) {
-            const entry = missing[i];
-            const res = await fetchPhotoOnce(entry.pista, entry.idx);
-            if (res.ok && res.dataUrl) {
-              syncLoadedPhotoInDom(entry.dia, entry.idx, res.dataUrl);
-              doneCount++;
-              if (labelEl) {
-                labelEl.textContent =
-                  "Preparando " + doneCount + " / " + entries.length + "…";
+          const batchOutcome = await fetchPhotosBatched(missing, {
+            shouldContinue: () =>
+              state.sharePreparingKey === batchKey &&
+              document.body.contains(btn),
+            onResult: (p, idx, res) => {
+              const key = String(p.dia) + ":" + Number(idx);
+              if (res.ok && res.dataUrl) {
+                syncLoadedPhotoInDom(String(p.dia), idx, res.dataUrl);
+                if (!countedKeys.has(key)) {
+                  countedKeys.add(key);
+                  if (
+                    labelEl &&
+                    state.sharePreparingKey === batchKey &&
+                    document.body.contains(btn)
+                  ) {
+                    labelEl.textContent =
+                      "Preparando " +
+                      countedKeys.size +
+                      " / " +
+                      entries.length +
+                      "…";
+                  }
+                }
+              } else if (res.error === "unauthorized") {
+                state.sharePreparingKey = "";
+                handleUnauthorizedOnce();
               }
-            } else if (res.error === "unauthorized") {
-              state.sharePreparingKey = "";
-              forceLogout("La contraseña cambió o no es válida.");
-              return;
-            }
+            },
+          });
+
+          if (batchOutcome && batchOutcome.fatal === "unauthorized") {
+            state.sharePreparingKey = "";
+            handleUnauthorizedOnce();
+            return;
           }
 
           state.sharePreparingKey = "";
@@ -2756,7 +3491,7 @@
           invokeNativeShareFiles([file], el.lbShareStatus);
         }
 
-                /* ---------- IndexedDB para caché persistente de fotos ---------- */
+        /* ---------- IndexedDB para caché persistente de fotos y avatares ---------- */
         function openPhotoDB() {
           return new Promise((resolve) => {
             if (!("indexedDB" in window)) {
@@ -2773,6 +3508,133 @@
             req.onsuccess = () => resolve(req.result);
             req.onerror = () => resolve(null);
           });
+        }
+
+        async function idbGetAvatar(profileId, expectedVersion) {
+          const db = await openPhotoDB();
+          if (!db) return null;
+          return new Promise((resolve) => {
+            try {
+              const tx = db.transaction(STORE_NAME, "readonly");
+              const req = tx
+                .objectStore(STORE_NAME)
+                .get("avatar:" + profileId);
+              req.onsuccess = () => {
+                const row = req.result;
+                if (row && row.dataUrl && row.version === expectedVersion) {
+                  resolve(row.dataUrl);
+                } else {
+                  resolve(null);
+                }
+              };
+              req.onerror = () => resolve(null);
+            } catch (e) {
+              resolve(null);
+            }
+          });
+        }
+
+        async function idbPutAvatar(profileId, version, dataUrl) {
+          const db = await openPhotoDB();
+          if (!db) return;
+          return new Promise((resolve) => {
+            try {
+              const tx = db.transaction(STORE_NAME, "readwrite");
+              tx.objectStore(STORE_NAME).put({
+                key: "avatar:" + profileId,
+                version: String(version || ""),
+                dataUrl: dataUrl,
+              });
+              tx.oncomplete = () => resolve();
+              tx.onerror = () => resolve();
+            } catch (e) {
+              resolve();
+            }
+          });
+        }
+
+        let avatarLoadPromise = null;
+
+        function loadAllAvatars() {
+          if (!state.token || !state.profiles.length) return Promise.resolve();
+          if (avatarLoadPromise) return avatarLoadPromise;
+          avatarLoadPromise = (async () => {
+            try {
+              const toFetch = [];
+
+              for (let i = 0; i < state.profiles.length; i++) {
+                const p = state.profiles[i];
+                const v = String(p.avatar_version || "");
+                if (!p.tiene_avatar) {
+                  delete state.avatarCacheMem[p.id];
+                  delete state.avatarVersionMem[p.id];
+                  continue;
+                }
+                if (
+                  state.avatarCacheMem[p.id] &&
+                  state.avatarVersionMem[p.id] === v
+                ) {
+                  continue;
+                }
+                const cached = await idbGetAvatar(p.id, v);
+                if (cached) {
+                  state.avatarCacheMem[p.id] = cached;
+                  state.avatarVersionMem[p.id] = v;
+                  continue;
+                }
+                toFetch.push(p.id);
+              }
+
+              if (toFetch.length) {
+                const res = await apiPost({
+                  action: "avatares",
+                  perfiles: toFetch,
+                });
+                if (
+                  res &&
+                  res.ok &&
+                  res.avatares &&
+                  typeof res.avatares === "object"
+                ) {
+                  const map = res.avatares;
+                  for (let i = 0; i < state.profiles.length; i++) {
+                    const p = state.profiles[i];
+                    const entry = map[p.id];
+                    const dataUrl =
+                      typeof entry === "string"
+                        ? entry
+                        : entry && entry.ok && typeof entry.dataUrl === "string"
+                          ? entry.dataUrl
+                          : "";
+                    if (isValidImageDataUrl(dataUrl)) {
+                      const v = String(
+                        (entry && entry.avatar_version) ||
+                          p.avatar_version ||
+                          ""
+                      );
+                      state.avatarCacheMem[p.id] = dataUrl;
+                      state.avatarVersionMem[p.id] = v;
+                      await idbPutAvatar(p.id, v, dataUrl);
+                    }
+                  }
+                } else if (res && res.error === "unauthorized") {
+                  handleUnauthorizedOnce();
+                  return;
+                }
+              }
+
+              renderHeaderProfileBtn();
+              if (state.selectingProfile) {
+                renderProfilePicker();
+              }
+              refreshAllFavUIInDom();
+            } catch (e) {
+              console.warn("loadAllAvatars:", e);
+            } finally {
+              avatarLoadPromise = null;
+            }
+          })();
+          return avatarLoadPromise;
         }
 
         async function idbGetPhoto(dia, idx, expectedVersion) {
@@ -2818,6 +3680,35 @@
           });
         }
 
+        async function idbPutPhotosBatch(dia, version, items) {
+          if (!items || !items.length) return;
+          const db = await openPhotoDB();
+          if (!db) return;
+          return new Promise((resolve) => {
+            try {
+              const tx = db.transaction(STORE_NAME, "readwrite");
+              const store = tx.objectStore(STORE_NAME);
+              const d = String(dia);
+              const v = String(version || "");
+              for (let i = 0; i < items.length; i++) {
+                const it = items[i];
+                store.put({
+                  key: d + ":" + it.idx,
+                  dia: d,
+                  idx: Number(it.idx),
+                  version: v,
+                  dataUrl: it.dataUrl,
+                });
+              }
+              tx.oncomplete = () => resolve();
+              tx.onerror = () => resolve();
+              tx.onabort = () => resolve();
+            } catch (e) {
+              resolve();
+            }
+          });
+        }
+
         async function idbPruneDay(dia, numFotos, expectedVersion) {
           const db = await openPhotoDB();
           if (!db) return;
@@ -2832,6 +3723,7 @@
                 const val = cursor.value;
                 if (
                   val &&
+                  String(val.key || "").indexOf("avatar:") !== 0 &&
                   String(val.dia) === String(dia) &&
                   (val.idx >= numFotos || val.version !== expectedVersion)
                 ) {
@@ -2883,7 +3775,41 @@
           return res.json();
         }
 
-        /* ---------- Cargador único deduplicado de fotos ---------- */
+        /* ---------- Cargador de fotos (individual + lotes 3x5 deduplicados) ---------- */
+        function isValidImageDataUrl(val) {
+          return typeof val === "string" && val.indexOf("data:image/") === 0;
+        }
+
+        async function fetchSinglePhotoDirect(p, idx) {
+          const dia = String(p.dia);
+          const total = Number(p.num_fotos || 0);
+          const version = String(p.fotos_version || "");
+          const memKey = dia + ":" + idx;
+          try {
+            const data = await apiPost({
+              action: "foto",
+              dia: dia,
+              idx: idx,
+            });
+            if (!data || !data.ok) {
+              return {
+                ok: false,
+                error: (data && data.error) || "error",
+              };
+            }
+            if (!isValidImageDataUrl(data.dataUrl)) {
+              return { ok: false, error: "photo_error" };
+            }
+            const v = String(data.fotos_version || version);
+            syncMemVersion(dia, total, v);
+            state.photoCacheMem[memKey] = data.dataUrl;
+            await idbPutPhoto(dia, idx, v, data.dataUrl);
+            return { ok: true, dataUrl: data.dataUrl };
+          } catch (err) {
+            return { ok: false, error: "network" };
+          }
+        }
+
         async function fetchPhotoOnce(p, idx) {
           const dia = String(p.dia);
           const total = Number(p.num_fotos || 0);
@@ -2908,21 +3834,7 @@
 
           const promise = (async () => {
             try {
-              const data = await apiPost({
-                action: "foto",
-                dia: dia,
-                idx: idx,
-              });
-              if (!data.ok) {
-                return { ok: false, error: data.error || "error" };
-              }
-              const v = data.fotos_version || version;
-              syncMemVersion(dia, total, v);
-              state.photoCacheMem[memKey] = data.dataUrl;
-              await idbPutPhoto(dia, idx, v, data.dataUrl);
-              return { ok: true, dataUrl: data.dataUrl };
-            } catch (err) {
-              return { ok: false, error: "network" };
+              return await fetchSinglePhotoDirect(p, idx);
             } finally {
               delete state.photoInflight[flightKey];
             }
@@ -2930,6 +3842,332 @@
 
           state.photoInflight[flightKey] = promise;
           return promise;
+        }
+
+        async function fetchPhotosBatchChunk(
+          p,
+          idxs,
+          deferredMap,
+          version,
+          onResult
+        ) {
+          const dia = String(p.dia);
+          const total = Number(p.num_fotos || 0);
+          const settled = new Set();
+
+          function finishItem(idx, res) {
+            if (settled.has(idx)) return;
+            settled.add(idx);
+            delete state.photoInflight[dia + ":" + idx + "@" + version];
+            if (typeof deferredMap[idx] === "function") {
+              deferredMap[idx](res);
+            }
+            if (typeof onResult === "function") {
+              try {
+                onResult(p, idx, res);
+              } catch (e) {}
+            }
+          }
+
+          async function fallbackIndividually(targetIdxs) {
+            for (let i = 0; i < targetIdxs.length; i++) {
+              const idx = targetIdxs[i];
+              const fbRes = await fetchSinglePhotoDirect(p, idx);
+              finishItem(idx, fbRes);
+              if (fbRes.error === "unauthorized") {
+                for (let j = i + 1; j < targetIdxs.length; j++) {
+                  finishItem(targetIdxs[j], {
+                    ok: false,
+                    error: "unauthorized",
+                  });
+                }
+                return { fatal: "unauthorized" };
+              }
+            }
+            return { fatal: null };
+          }
+
+          try {
+            if (idxs.length === 1) {
+              return await fallbackIndividually(idxs);
+            }
+
+            let data = null;
+            let batchThrew = false;
+            try {
+              data = await apiPost({
+                action: "fotos_lote",
+                dia: dia,
+                idxs: idxs,
+              });
+            } catch (err) {
+              batchThrew = true;
+            }
+
+            if (batchThrew || !data || !data.ok) {
+              if (
+                !batchThrew &&
+                data &&
+                (data.error === "unauthorized" || data.error === "forbidden")
+              ) {
+                for (let i = 0; i < idxs.length; i++) {
+                  finishItem(idxs[i], { ok: false, error: data.error });
+                }
+                return { fatal: data.error };
+              }
+              return await fallbackIndividually(idxs);
+            }
+
+            const v = String(data.fotos_version || version);
+            syncMemVersion(dia, total, v);
+
+            const byIdx = {};
+            if (Array.isArray(data.fotos)) {
+              for (let i = 0; i < data.fotos.length; i++) {
+                const it = data.fotos[i];
+                if (it && it.idx !== undefined && it.idx !== null) {
+                  byIdx[Number(it.idx)] = it;
+                }
+              }
+            }
+
+            const okForIdb = [];
+            const okResults = [];
+            const fallbackIdxs = [];
+
+            for (let i = 0; i < idxs.length; i++) {
+              const idx = idxs[i];
+              const it = byIdx[idx];
+              if (it && it.ok && isValidImageDataUrl(it.dataUrl)) {
+                state.photoCacheMem[dia + ":" + idx] = it.dataUrl;
+                okForIdb.push({ idx: idx, dataUrl: it.dataUrl });
+                okResults.push({ idx: idx, dataUrl: it.dataUrl });
+              } else if (it && it.error === "not_found") {
+                finishItem(idx, { ok: false, error: "not_found" });
+              } else {
+                fallbackIdxs.push(idx);
+              }
+            }
+
+            if (okForIdb.length) {
+              await idbPutPhotosBatch(dia, v, okForIdb);
+              for (let i = 0; i < okResults.length; i++) {
+                finishItem(okResults[i].idx, {
+                  ok: true,
+                  dataUrl: okResults[i].dataUrl,
+                });
+              }
+            }
+
+            if (fallbackIdxs.length) {
+              return await fallbackIndividually(fallbackIdxs);
+            }
+
+            return { fatal: null };
+          } finally {
+            for (let i = 0; i < idxs.length; i++) {
+              if (!settled.has(idxs[i])) {
+                finishItem(idxs[i], { ok: false, error: "photo_error" });
+              }
+            }
+          }
+        }
+
+        async function fetchPhotosBatched(entries, opts) {
+          const options = opts || {};
+          const shouldContinue =
+            typeof options.shouldContinue === "function"
+              ? options.shouldContinue
+              : () => true;
+          const onResult =
+            typeof options.onResult === "function" ? options.onResult : null;
+
+          if (!entries || !entries.length) return { fatal: null };
+
+          const seenKeys = new Set();
+          const syncedDays = new Set();
+          const prunedDays = new Set();
+          const dayOrder = [];
+          const missingByDia = {};
+          const pistaByDia = {};
+          const waitPromises = [];
+          let fatalError = null;
+
+          function notify(p, idx, res) {
+            if (res && res.error === "unauthorized") {
+              fatalError = "unauthorized";
+            }
+            if (onResult) {
+              try {
+                onResult(p, idx, res);
+              } catch (e) {}
+            }
+          }
+
+          for (let i = 0; i < entries.length; i++) {
+            if (!shouldContinue() || fatalError === "unauthorized") {
+              if (waitPromises.length) await Promise.all(waitPromises);
+              return { fatal: fatalError };
+            }
+
+            const entry = entries[i];
+            const p = entry && entry.pista;
+            if (!p || !p.encontrada) continue;
+            const dia = String(p.dia);
+            const idx = Number(entry.idx);
+            const memKey = dia + ":" + idx;
+            if (seenKeys.has(memKey)) continue;
+            seenKeys.add(memKey);
+
+            const total = Number(p.num_fotos || 0);
+            const version = String(p.fotos_version || "");
+            if (!syncedDays.has(dia)) {
+              syncedDays.add(dia);
+              syncMemVersion(dia, total, version);
+            }
+            if (!prunedDays.has(dia)) {
+              prunedDays.add(dia);
+              await idbPruneDay(dia, total, version);
+              if (!shouldContinue() || fatalError === "unauthorized") {
+                if (waitPromises.length) await Promise.all(waitPromises);
+                return { fatal: fatalError };
+              }
+            }
+
+            if (state.photoCacheMem[memKey]) {
+              notify(p, idx, { ok: true, dataUrl: state.photoCacheMem[memKey] });
+              continue;
+            }
+
+            const cached = await idbGetPhoto(dia, idx, version);
+            if (!shouldContinue() || fatalError === "unauthorized") {
+              if (waitPromises.length) await Promise.all(waitPromises);
+              return { fatal: fatalError };
+            }
+            if (cached) {
+              state.photoCacheMem[memKey] = cached;
+              notify(p, idx, { ok: true, dataUrl: cached });
+              continue;
+            }
+
+            const flightKey = memKey + "@" + version;
+            if (state.photoInflight[flightKey]) {
+              waitPromises.push(
+                state.photoInflight[flightKey].then((res) => {
+                  if (res && res.ok && res.dataUrl) {
+                    notify(p, idx, res);
+                  } else if (
+                    shouldContinue() ||
+                    (res && res.error === "unauthorized")
+                  ) {
+                    notify(p, idx, res);
+                  }
+                })
+              );
+              continue;
+            }
+
+            if (!missingByDia[dia]) {
+              missingByDia[dia] = [];
+              pistaByDia[dia] = p;
+              dayOrder.push(dia);
+            }
+            missingByDia[dia].push(idx);
+          }
+
+          const chunks = [];
+          for (let d = 0; d < dayOrder.length; d++) {
+            const dia = dayOrder[d];
+            const idxs = missingByDia[dia];
+            for (let j = 0; j < idxs.length; j += PHOTO_BATCH_SIZE) {
+              chunks.push({
+                pista: pistaByDia[dia],
+                idxs: idxs.slice(j, j + PHOTO_BATCH_SIZE),
+              });
+            }
+          }
+
+          if (chunks.length) {
+            let cursor = 0;
+            const workerCount = Math.min(
+              PHOTO_MAX_CONCURRENT_BATCHES,
+              chunks.length
+            );
+
+            async function worker() {
+              while (
+                fatalError !== "unauthorized" &&
+                shouldContinue() &&
+                cursor < chunks.length
+              ) {
+                const chunk = chunks[cursor++];
+                const p = chunk.pista;
+                const dia = String(p.dia);
+                const version = String(p.fotos_version || "");
+                const toRequest = [];
+                const deferredMap = {};
+
+                for (let k = 0; k < chunk.idxs.length; k++) {
+                  const idx = chunk.idxs[k];
+                  const memKey = dia + ":" + idx;
+                  const flightKey = memKey + "@" + version;
+
+                  if (state.photoCacheMem[memKey]) {
+                    notify(p, idx, {
+                      ok: true,
+                      dataUrl: state.photoCacheMem[memKey],
+                    });
+                  } else if (state.photoInflight[flightKey]) {
+                    waitPromises.push(
+                      state.photoInflight[flightKey].then((res) => {
+                        if (res && res.ok && res.dataUrl) {
+                          notify(p, idx, res);
+                        } else if (
+                          shouldContinue() ||
+                          (res && res.error === "unauthorized")
+                        ) {
+                          notify(p, idx, res);
+                        }
+                      })
+                    );
+                  } else {
+                    let resolveFn;
+                    const promise = new Promise((resolve) => {
+                      resolveFn = resolve;
+                    });
+                    state.photoInflight[flightKey] = promise;
+                    deferredMap[idx] = resolveFn;
+                    toRequest.push(idx);
+                  }
+                }
+
+                if (toRequest.length) {
+                  const outcome = await fetchPhotosBatchChunk(
+                    p,
+                    toRequest,
+                    deferredMap,
+                    version,
+                    notify
+                  );
+                  if (outcome && outcome.fatal === "unauthorized") {
+                    fatalError = "unauthorized";
+                  }
+                }
+              }
+            }
+
+            const workers = [];
+            for (let w = 0; w < workerCount; w++) {
+              workers.push(worker());
+            }
+            await Promise.all(workers);
+          }
+
+          if (waitPromises.length) {
+            await Promise.all(waitPromises);
+          }
+
+          return { fatal: fatalError };
         }
 
         /* ---------- Utilidades UI ---------- */
@@ -3025,7 +4263,7 @@
           }
         }
 
-        /* ---------- Renderizado reutilizable de foto + corazón ---------- */
+        /* ---------- Renderizado reutilizable de foto + corazón + mini-avatares ---------- */
         function buildPhotoTileHtml(p, idx) {
           const diaStr = String(p.dia);
           const diaEsc = esc(diaStr);
@@ -3033,7 +4271,9 @@
           const title = p.categoria_nombre || "Parada " + diaStr;
           const key = diaStr + ":" + idx;
           const cached = state.photoCacheMem[key];
-          const fav = isFav(diaStr, idx);
+          const fid = getPhotoId(p, idx);
+          const fav = isFavByActive(fid);
+          const who = getWhoFavorited(fid);
 
           return (
             '<div class="photo-tile' +
@@ -3064,6 +4304,14 @@
                 '" loading="lazy" />'
               : '<span class="photo-status">Cargando…</span>') +
             "</button>" +
+            '<div class="tile-fav-cluster" data-cluster-dia="' +
+            diaEsc +
+            '" data-cluster-idx="' +
+            idx +
+            '">' +
+            '<span class="fav-avatar-stack">' +
+            buildFavAvatarStackHtml(who) +
+            "</span>" +
             '<button type="button" class="fav-btn' +
             (fav ? " is-fav" : "") +
             '" data-fav-dia="' +
@@ -3077,6 +4325,7 @@
             '">' +
             HEART_SVG +
             "</button>" +
+            "</div>" +
             "</div>"
           );
         }
@@ -3120,6 +4369,12 @@
           if (tile) tile.classList.add("has-img");
         }
 
+        function getPhotoErrorText(err) {
+          if (err === "network") return "Sin conexión · Toca";
+          if (err === "forbidden") return "No disponible";
+          return "Reintentar";
+        }
+
         function renderSlotError(slot, msg) {
           slot.dataset.error = "1";
           slot.innerHTML =
@@ -3137,12 +4392,9 @@
             renderSlotImg(slot, res.dataUrl, idx);
             syncLoadedPhotoInDom(String(p.dia), idx, res.dataUrl);
           } else if (res.error === "unauthorized") {
-            forceLogout("La contraseña cambió o no es válida.");
+            handleUnauthorizedOnce();
           } else {
-            renderSlotError(
-              slot,
-              res.error === "network" ? "Sin conexión · Toca" : "Reintentar"
-            );
+            renderSlotError(slot, getPhotoErrorText(res.error));
           }
         }
 
@@ -3287,6 +4539,7 @@
             el.navAlbumBtn.setAttribute("aria-current", "page");
             el.navTrailBtn.removeAttribute("aria-current");
             renderAlbum();
+            syncProfilesAndFavs();
             if (changed) window.scrollTo({ top: 0, behavior: "auto" });
           }
         }
@@ -3298,6 +4551,8 @@
         function showLogin(errorMsg) {
           closeSheet(true);
           closeLightbox();
+          state.selectingProfile = false;
+          el.profileView.classList.add("hidden");
           el.appView.classList.add("hidden");
           el.bottomNav.classList.add("hidden");
           el.loginView.classList.remove("hidden");
@@ -3307,8 +4562,14 @@
 
         function showApp() {
           el.loginView.classList.add("hidden");
+          if (!getActiveProfile()) {
+            showProfilePicker(false);
+            return;
+          }
+          el.profileView.classList.add("hidden");
           el.appView.classList.remove("hidden");
           el.bottomNav.classList.remove("hidden");
+          renderHeaderProfileBtn();
           setTab(state.activeTab);
           updatePushUI();
         }
@@ -3550,22 +4811,37 @@
           const unlocked = (list || []).filter(
             (p) => p.encontrada && Number(p.num_fotos) > 0
           );
+          if (!unlocked.length) return;
 
-          for (let i = 0; i < unlocked.length; i++) {
-            if (runId !== state.thumbLoadingRun) return;
-            const p = unlocked[i];
-            const res = await fetchPhotoOnce(p, 0);
-            if (runId !== state.thumbLoadingRun) return;
-            if (res.ok && res.dataUrl) {
-              syncLoadedPhotoInDom(String(p.dia), 0, res.dataUrl);
-            } else if (res.error === "unauthorized") {
-              forceLogout("La contraseña cambió o no es válida.");
-              return;
+          let cursor = 0;
+          let halted = false;
+          const workerCount = Math.min(
+            PHOTO_MAX_CONCURRENT_BATCHES,
+            unlocked.length
+          );
+
+          async function worker() {
+            while (!halted && runId === state.thumbLoadingRun && cursor < unlocked.length) {
+              const p = unlocked[cursor++];
+              const res = await fetchPhotoOnce(p, 0);
+              if (res.ok && res.dataUrl) {
+                syncLoadedPhotoInDom(String(p.dia), 0, res.dataUrl);
+              } else if (res.error === "unauthorized") {
+                halted = true;
+                handleUnauthorizedOnce();
+                return;
+              }
             }
           }
+
+          const workers = [];
+          for (let w = 0; w < workerCount; w++) {
+            workers.push(worker());
+          }
+          await Promise.all(workers);
         }
 
-        /* ---------- Vista Álbum completo y Favoritas ---------- */
+        /* ---------- Vista Álbum completo, Mis favoritas y En común ---------- */
         function renderAlbum() {
           const unlocked = getUnlockedWithPhotos();
           const allEntries = getUnlockedPhotoEntries();
@@ -3599,9 +4875,8 @@
             if (!stillExists) state.albumFilter = "all";
           }
 
-          const favCount = allEntries.filter((e) =>
-            state.favorites.has(e.key)
-          ).length;
+          const myFavCount = getMyFavEntries(allEntries).length;
+          const commonCount = getCommonEntries(allEntries).length;
 
           const chips = [
             '<button type="button" role="tab" class="chip-btn' +
@@ -3621,8 +4896,17 @@
                 "<svg ",
                 '<svg fill="currentColor" stroke="currentColor" stroke-width="1.5" '
               ) +
-              'Favoritas <span id="fav-chip-count" class="chip-count">' +
-              favCount +
+              'Mis favoritas <span id="fav-chip-count" class="chip-count">' +
+              myFavCount +
+              "</span></button>",
+            '<button type="button" role="tab" class="chip-btn is-common-chip' +
+              (state.albumFilter === "common" ? " active" : "") +
+              '" data-filter="common" aria-selected="' +
+              (state.albumFilter === "common" ? "true" : "false") +
+              '">' +
+              USERS_SVG +
+              'En común <span id="common-chip-count" class="chip-count">' +
+              commonCount +
               "</span></button>",
           ];
 
@@ -3715,8 +4999,26 @@
                   '<svg fill="none" stroke="currentColor" stroke-width="2" '
                 ) +
                 "</div>" +
-                "<h2>Todavía no hay favoritas</h2>" +
+                "<h2>Todavía no tienes favoritas</h2>" +
                 "<p>Toca el corazón en cualquier foto del camino o del álbum para guardarla aquí.</p>" +
+                "</div>";
+            } else {
+              html =
+                '<div class="album-grid">' +
+                activePool
+                  .map((e) => buildPhotoTileHtml(e.pista, e.idx))
+                  .join("") +
+                "</div>";
+            }
+          } else if (state.albumFilter === "common") {
+            if (!activePool.length) {
+              html =
+                '<div class="card empty-state">' +
+                '<div class="empty-icon" style="color:var(--gold)" aria-hidden="true">' +
+                USERS_SVG +
+                "</div>" +
+                "<h2>Aún no hay fotos en común</h2>" +
+                "<p>Cuando dos o más personas de la familia marquen la misma foto con el corazón, aparecerá aquí ordenada por votos.</p>" +
                 "</div>";
             } else {
               html =
@@ -3775,52 +5077,43 @@
           );
           if (!slots.length) return;
 
-          const pruned = new Set();
+          const entries = [];
           for (let i = 0; i < slots.length; i++) {
-            if (runId !== state.albumLoadingRun) return;
             const slot = slots[i];
-            if (!document.body.contains(slot)) continue;
-
             const dia = slot.getAttribute("data-dia");
             const idx = Number(slot.getAttribute("data-idx"));
             const p = (state.pistas || []).find(
               (item) => String(item.dia) === String(dia)
             );
             if (!p || !p.encontrada) continue;
-
-            if (!pruned.has(String(dia))) {
-              pruned.add(String(dia));
-              await idbPruneDay(
-                String(dia),
-                Number(p.num_fotos || 0),
-                String(p.fotos_version || "")
-              );
-              if (runId !== state.albumLoadingRun) return;
-            }
-
-            if (state.photoCacheMem[dia + ":" + idx]) {
-              if (!slot.querySelector("img")) {
-                renderSlotImg(slot, state.photoCacheMem[dia + ":" + idx], idx);
-              }
-              continue;
-            }
-
-            const res = await fetchPhotoOnce(p, idx);
-            if (runId !== state.albumLoadingRun) return;
-            if (!document.body.contains(slot)) continue;
-
-            if (res.ok && res.dataUrl) {
-              syncLoadedPhotoInDom(String(p.dia), idx, res.dataUrl);
-            } else if (res.error === "unauthorized") {
-              forceLogout("La contraseña cambió o no es válida.");
-              return;
-            } else {
-              renderSlotError(
-                slot,
-                res.error === "network" ? "Sin conexión · Toca" : "Reintentar"
-              );
-            }
+            entries.push({ pista: p, idx: idx });
           }
+
+          await fetchPhotosBatched(entries, {
+            shouldContinue: () => runId === state.albumLoadingRun,
+            onResult: (p, idx, res) => {
+              const dia = String(p.dia);
+              if (res.ok && res.dataUrl) {
+                syncLoadedPhotoInDom(dia, idx, res.dataUrl);
+                return;
+              }
+              if (res.error === "unauthorized") {
+                handleUnauthorizedOnce();
+                return;
+              }
+              if (runId !== state.albumLoadingRun) return;
+              const slot = el.albumContent.querySelector(
+                '.photo-slot[data-dia="' +
+                  CSS.escape(dia) +
+                  '"][data-idx="' +
+                  CSS.escape(String(idx)) +
+                  '"]'
+              );
+              if (slot && document.body.contains(slot) && !slot.querySelector("img")) {
+                renderSlotError(slot, getPhotoErrorText(res.error));
+              }
+            },
+          });
         }
 
         /* ---------- Bottom sheet animado + arrastre para cerrar ---------- */
@@ -4324,6 +5617,9 @@
               target.fecha_encontrada = data.fecha_encontrada;
               target.num_fotos = data.num_fotos;
               target.fotos_version = data.fotos_version;
+              if (Array.isArray(data.foto_ids)) {
+                target.foto_ids = data.foto_ids;
+              }
               renderTrail(dia);
               if (state.activeTab === "album") {
                 renderAlbum();
@@ -4343,18 +5639,14 @@
           }
         }
 
-        /* ---------- Carga secuencial de fotos dentro de la hoja ---------- */
+        /* ---------- Carga por lotes (3x5) de fotos dentro de la hoja ---------- */
         async function loadPhotosForDay(p) {
           const runId = ++state.sheetLoadingRun;
           const dia = String(p.dia);
           const total = Number(p.num_fotos || 0);
-          const version = String(p.fotos_version || "");
-          syncMemVersion(dia, total, version);
-          await idbPruneDay(dia, total, version);
-          if (runId !== state.sheetLoadingRun) return;
+          const entries = [];
 
           for (let idx = 0; idx < total; idx++) {
-            if (runId !== state.sheetLoadingRun) return;
             const slot = el.sheetBody.querySelector(
               '.photo-slot[data-dia="' +
                 CSS.escape(dia) +
@@ -4362,33 +5654,36 @@
                 idx +
                 '"]'
             );
-            if (!slot) continue;
-
-            if (state.photoCacheMem[dia + ":" + idx]) {
-              if (!slot.querySelector("img")) {
-                renderSlotImg(slot, state.photoCacheMem[dia + ":" + idx], idx);
-              }
-              if (idx === 0)
-                setTrailThumb(dia, state.photoCacheMem[dia + ":" + idx]);
-              continue;
-            }
-
-            const res = await fetchPhotoOnce(p, idx);
-            if (runId !== state.sheetLoadingRun) return;
-            if (!document.body.contains(slot)) return;
-
-            if (res.ok && res.dataUrl) {
-              syncLoadedPhotoInDom(dia, idx, res.dataUrl);
-            } else if (res.error === "unauthorized") {
-              forceLogout("La contraseña cambió o no es válida.");
-              return;
-            } else {
-              renderSlotError(
-                slot,
-                res.error === "network" ? "Sin conexión · Toca" : "Reintentar"
-              );
+            if (slot) {
+              entries.push({ pista: p, idx: idx });
             }
           }
+
+          await fetchPhotosBatched(entries, {
+            shouldContinue: () => runId === state.sheetLoadingRun,
+            onResult: (targetP, idx, res) => {
+              const targetDia = String(targetP.dia);
+              if (res.ok && res.dataUrl) {
+                syncLoadedPhotoInDom(targetDia, idx, res.dataUrl);
+                return;
+              }
+              if (res.error === "unauthorized") {
+                handleUnauthorizedOnce();
+                return;
+              }
+              if (runId !== state.sheetLoadingRun) return;
+              const slot = el.sheetBody.querySelector(
+                '.photo-slot[data-dia="' +
+                  CSS.escape(targetDia) +
+                  '"][data-idx="' +
+                  CSS.escape(String(idx)) +
+                  '"]'
+              );
+              if (slot && document.body.contains(slot) && !slot.querySelector("img")) {
+                renderSlotError(slot, getPhotoErrorText(res.error));
+              }
+            },
+          });
         }
 
         /* ---------- Visor mejorado (swipe, favorita, Slideshow, al azar) ---------- */
@@ -4474,7 +5769,7 @@
             if (res && res.ok && res.dataUrl) {
               syncLoadedPhotoInDom(nextItem.dia, nextItem.idx, res.dataUrl);
             } else if (res && res.error === "unauthorized") {
-              forceLogout("La contraseña cambió o no es válida.");
+              handleUnauthorizedOnce();
             }
           });
         }
@@ -4565,7 +5860,7 @@
             preloadNextLightboxItem();
             if (lb.playing) startSlideshowCountdown();
           } else if (res.error === "unauthorized") {
-            forceLogout("La contraseña cambió o no es válida.");
+            handleUnauthorizedOnce();
           } else {
             lb.hasError = true;
             setLightboxLoader(
@@ -4635,6 +5930,10 @@
           el.lbImg.style.opacity = "";
           el.lbImg.removeAttribute("src");
           el.lbImg.classList.add("hidden");
+          if (el.lbFavInfo) {
+            el.lbFavInfo.innerHTML = "";
+            el.lbFavInfo.classList.add("hidden");
+          }
           setShareStatusEl(el.lbShareStatus, "");
           el.lbShareBtn.disabled = false;
           setLightboxLoader(false);
@@ -4876,6 +6175,15 @@
           if (document.hidden && state.lightbox.playing) {
             stopSlideshow();
           }
+          if (!document.hidden && state.token) {
+            flushFavQueue();
+          }
+        });
+
+        window.addEventListener("online", function () {
+          if (state.token) {
+            flushFavQueue();
+          }
         });
 
         document.addEventListener("keydown", function (ev) {
@@ -4900,6 +6208,11 @@
         });
 
         /* ---------- Carga principal y sesión ---------- */
+        function handleUnauthorizedOnce() {
+          if (!state.token && el.appView.classList.contains("hidden")) return;
+          forceLogout("La contraseña cambió o no es válida.");
+        }
+
         function forceLogout(msg) {
           state.thumbLoadingRun++;
           state.sheetLoadingRun++;
@@ -4907,6 +6220,8 @@
           closeLightbox();
           state.token = "";
           state.pistas = [];
+          state.avatarCacheMem = {};
+          state.avatarVersionMem = {};
           state.photoCacheMem = {};
           state.photoVersionMem = {};
           state.photoInflight = {};
@@ -4937,11 +6252,19 @@
               );
               return false;
             }
+            if (Array.isArray(data.perfiles)) {
+              state.profiles = normalizeProfiles(data.perfiles);
+            }
+            if (data.favoritos && typeof data.favoritos === "object") {
+              mergeServerFavs(data.favoritos);
+            }
             state.pistas = sortPistasNewestFirst(data.pistas || []);
             showApp();
-            renderTrail();
-            if (state.activeTab === "album") {
-              renderAlbum();
+            if (getActiveProfile()) {
+              renderTrail();
+              if (state.activeTab === "album") {
+                renderAlbum();
+              }
             }
             if (scrollTopOnLoad) {
               window.scrollTo({ top: 0, behavior: "auto" });
@@ -4953,6 +6276,15 @@
               if (current) renderSheetContent(current, false);
               else closeSheet(false);
             }
+            refreshProfilesAndFavsUI();
+            if (state.favQueue.length > 0) {
+              flushFavQueue().then(() => {
+                if (state.token) {
+                  loadFavsFromServer().then(refreshProfilesAndFavsUI);
+                }
+              });
+            }
+            loadAllAvatars();
             return true;
           } catch (err) {
             showError(
@@ -4988,12 +6320,29 @@
             }
             localStorage.setItem(TOKEN_KEY, val);
             el.tokenInput.value = "";
+            if (Array.isArray(data.perfiles)) {
+              state.profiles = normalizeProfiles(data.perfiles);
+            }
+            if (data.favoritos && typeof data.favoritos === "object") {
+              mergeServerFavs(data.favoritos);
+            }
             state.pistas = sortPistasNewestFirst(data.pistas || []);
             showApp();
-            renderTrail();
-            if (state.activeTab === "album") {
-              renderAlbum();
+            if (getActiveProfile()) {
+              renderTrail();
+              if (state.activeTab === "album") {
+                renderAlbum();
+              }
             }
+            refreshProfilesAndFavsUI();
+            if (state.favQueue.length > 0) {
+              flushFavQueue().then(() => {
+                if (state.token) {
+                  loadFavsFromServer().then(refreshProfilesAndFavsUI);
+                }
+              });
+            }
+            loadAllAvatars();
             window.scrollTo({ top: 0, behavior: "auto" });
           } catch (err) {
             state.token = "";
