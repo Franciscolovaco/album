@@ -2921,10 +2921,10 @@
         async function syncProfilesAndFavs() {
           if (!state.token) return;
           // Vaciar primero cola local antes de leer estado del servidor
-          loadAllAvatars();
           await flushFavQueue();
           await loadFavsFromServer();
           refreshProfilesAndFavsUI();
+          loadAllAvatars();
         }
 
         function getUnlockedWithPhotos() {
