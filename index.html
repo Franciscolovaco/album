@@ -3558,30 +3558,32 @@
           if (avatarLoadPromise) return avatarLoadPromise;
           avatarLoadPromise = (async () => {
             try {
-              const toFetch = [];
-
-              for (let i = 0; i < state.profiles.length; i++) {
-                const p = state.profiles[i];
-                const v = String(p.avatar_version || "");
-                if (!p.tiene_avatar) {
-                  delete state.avatarCacheMem[p.id];
-                  delete state.avatarVersionMem[p.id];
-                  continue;
-                }
-                if (
-                  state.avatarCacheMem[p.id] &&
-                  state.avatarVersionMem[p.id] === v
-                ) {
-                  continue;
-                }
-                const cached = await idbGetAvatar(p.id, v);
-                if (cached) {
-                  state.avatarCacheMem[p.id] = cached;
-                  state.avatarVersionMem[p.id] = v;
-                  continue;
-                }
-                toFetch.push(p.id);
-              }
+              const avatarChecks = await Promise.all(
+                state.profiles.map(async (p) => {
+                  const v = String(p.avatar_version || "");
+                  if (!p.tiene_avatar) {
+                    delete state.avatarCacheMem[p.id];
+                    delete state.avatarVersionMem[p.id];
+                    return { profile: p, cached: null };
+                  }
+                  if (
+                    state.avatarCacheMem[p.id] &&
+                    state.avatarVersionMem[p.id] === v
+                  ) {
+                    return { profile: p, cached: state.avatarCacheMem[p.id] };
+                  }
+                  const cached = await idbGetAvatar(p.id, v);
+                  if (cached) {
+                    state.avatarCacheMem[p.id] = cached;
+                    state.avatarVersionMem[p.id] = v;
+                  }
+                  return { profile: p, cached: cached };
+                })
+              );
+              const toFetch = avatarChecks
+                .filter((item) => item.profile.tiene_avatar && !item.cached)
+                .map((item) => item.profile.id);
+              const avatarWrites = [];
 
               if (toFetch.length) {
                 const res = await apiPost({
@@ -3612,7 +3614,7 @@
                       );
                       state.avatarCacheMem[p.id] = dataUrl;
                       state.avatarVersionMem[p.id] = v;
-                      await idbPutAvatar(p.id, v, dataUrl);
+                      avatarWrites.push(idbPutAvatar(p.id, v, dataUrl));
                     }
                   }
                 } else if (res && res.error === "unauthorized") {
@@ -3626,6 +3628,7 @@
                 renderProfilePicker();
               }
               refreshAllFavUIInDom();
+              await Promise.all(avatarWrites);
             } catch (e) {
               console.warn("loadAllAvatars:", e);
             } finally {
