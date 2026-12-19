@@ -2163,6 +2163,8 @@
         const DB_NAME = "album-sorpresa-cache-v1";
         const STORE_NAME = "photos";
         const SLIDESHOW_MS = 4500;
+        const PHOTO_BATCH_SIZE = 5;
+        const PHOTO_MAX_CONCURRENT_BATCHES = 3;
 
         const HEART_SVG =
           '<svg viewBox="0 0 24 24" aria-hidden="true">' +
@@ -2670,27 +2672,49 @@
             labelEl.textContent = "Preparando 0 / " + entries.length + "…";
           }
 
-          let doneCount = entries.length - missing.length;
+          const countedKeys = new Set();
+          entries.forEach((e) => {
+            if (state.photoCacheMem[e.key]) countedKeys.add(e.key);
+          });
           if (labelEl) {
             labelEl.textContent =
-              "Preparando " + doneCount + " / " + entries.length + "…";
+              "Preparando " + countedKeys.size + " / " + entries.length + "…";
           }
 
-          for (let i = 0; i < missing.length; i++) {
-            const entry = missing[i];
-            const res = await fetchPhotoOnce(entry.pista, entry.idx);
-            if (res.ok && res.dataUrl) {
-              syncLoadedPhotoInDom(entry.dia, entry.idx, res.dataUrl);
-              doneCount++;
-              if (labelEl) {
-                labelEl.textContent =
-                  "Preparando " + doneCount + " / " + entries.length + "…";
+          const batchOutcome = await fetchPhotosBatched(missing, {
+            shouldContinue: () =>
+              state.sharePreparingKey === batchKey &&
+              document.body.contains(btn),
+            onResult: (p, idx, res) => {
+              const key = String(p.dia) + ":" + Number(idx);
+              if (res.ok && res.dataUrl) {
+                syncLoadedPhotoInDom(String(p.dia), idx, res.dataUrl);
+                if (!countedKeys.has(key)) {
+                  countedKeys.add(key);
+                  if (
+                    labelEl &&
+                    state.sharePreparingKey === batchKey &&
+                    document.body.contains(btn)
+                  ) {
+                    labelEl.textContent =
+                      "Preparando " +
+                      countedKeys.size +
+                      " / " +
+                      entries.length +
+                      "…";
+                  }
+                }
+              } else if (res.error === "unauthorized") {
+                state.sharePreparingKey = "";
+                handleUnauthorizedOnce();
               }
-            } else if (res.error === "unauthorized") {
-              state.sharePreparingKey = "";
-              forceLogout("La contraseña cambió o no es válida.");
-              return;
-            }
+            },
+          });
+
+          if (batchOutcome && batchOutcome.fatal === "unauthorized") {
+            state.sharePreparingKey = "";
+            handleUnauthorizedOnce();
+            return;
           }
 
           state.sharePreparingKey = "";
@@ -2818,6 +2842,35 @@
           });
         }
 
+        async function idbPutPhotosBatch(dia, version, items) {
+          if (!items || !items.length) return;
+          const db = await openPhotoDB();
+          if (!db) return;
+          return new Promise((resolve) => {
+            try {
+              const tx = db.transaction(STORE_NAME, "readwrite");
+              const store = tx.objectStore(STORE_NAME);
+              const d = String(dia);
+              const v = String(version || "");
+              for (let i = 0; i < items.length; i++) {
+                const it = items[i];
+                store.put({
+                  key: d + ":" + it.idx,
+                  dia: d,
+                  idx: Number(it.idx),
+                  version: v,
+                  dataUrl: it.dataUrl,
+                });
+              }
+              tx.oncomplete = () => resolve();
+              tx.onerror = () => resolve();
+              tx.onabort = () => resolve();
+            } catch (e) {
+              resolve();
+            }
+          });
+        }
+
         async function idbPruneDay(dia, numFotos, expectedVersion) {
           const db = await openPhotoDB();
           if (!db) return;
@@ -2883,7 +2936,41 @@
           return res.json();
         }
 
-        /* ---------- Cargador único deduplicado de fotos ---------- */
+        /* ---------- Cargador de fotos (individual + lotes 3x5 deduplicados) ---------- */
+        function isValidImageDataUrl(val) {
+          return typeof val === "string" && val.indexOf("data:image/") === 0;
+        }
+
+        async function fetchSinglePhotoDirect(p, idx) {
+          const dia = String(p.dia);
+          const total = Number(p.num_fotos || 0);
+          const version = String(p.fotos_version || "");
+          const memKey = dia + ":" + idx;
+          try {
+            const data = await apiPost({
+              action: "foto",
+              dia: dia,
+              idx: idx,
+            });
+            if (!data || !data.ok) {
+              return {
+                ok: false,
+                error: (data && data.error) || "error",
+              };
+            }
+            if (!isValidImageDataUrl(data.dataUrl)) {
+              return { ok: false, error: "photo_error" };
+            }
+            const v = String(data.fotos_version || version);
+            syncMemVersion(dia, total, v);
+            state.photoCacheMem[memKey] = data.dataUrl;
+            await idbPutPhoto(dia, idx, v, data.dataUrl);
+            return { ok: true, dataUrl: data.dataUrl };
+          } catch (err) {
+            return { ok: false, error: "network" };
+          }
+        }
+
         async function fetchPhotoOnce(p, idx) {
           const dia = String(p.dia);
           const total = Number(p.num_fotos || 0);
@@ -2908,21 +2995,7 @@
 
           const promise = (async () => {
             try {
-              const data = await apiPost({
-                action: "foto",
-                dia: dia,
-                idx: idx,
-              });
-              if (!data.ok) {
-                return { ok: false, error: data.error || "error" };
-              }
-              const v = data.fotos_version || version;
-              syncMemVersion(dia, total, v);
-              state.photoCacheMem[memKey] = data.dataUrl;
-              await idbPutPhoto(dia, idx, v, data.dataUrl);
-              return { ok: true, dataUrl: data.dataUrl };
-            } catch (err) {
-              return { ok: false, error: "network" };
+              return await fetchSinglePhotoDirect(p, idx);
             } finally {
               delete state.photoInflight[flightKey];
             }
@@ -2930,6 +3003,332 @@
 
           state.photoInflight[flightKey] = promise;
           return promise;
+        }
+
+        async function fetchPhotosBatchChunk(
+          p,
+          idxs,
+          deferredMap,
+          version,
+          onResult
+        ) {
+          const dia = String(p.dia);
+          const total = Number(p.num_fotos || 0);
+          const settled = new Set();
+
+          function finishItem(idx, res) {
+            if (settled.has(idx)) return;
+            settled.add(idx);
+            delete state.photoInflight[dia + ":" + idx + "@" + version];
+            if (typeof deferredMap[idx] === "function") {
+              deferredMap[idx](res);
+            }
+            if (typeof onResult === "function") {
+              try {
+                onResult(p, idx, res);
+              } catch (e) {}
+            }
+          }
+
+          async function fallbackIndividually(targetIdxs) {
+            for (let i = 0; i < targetIdxs.length; i++) {
+              const idx = targetIdxs[i];
+              const fbRes = await fetchSinglePhotoDirect(p, idx);
+              finishItem(idx, fbRes);
+              if (fbRes.error === "unauthorized") {
+                for (let j = i + 1; j < targetIdxs.length; j++) {
+                  finishItem(targetIdxs[j], {
+                    ok: false,
+                    error: "unauthorized",
+                  });
+                }
+                return { fatal: "unauthorized" };
+              }
+            }
+            return { fatal: null };
+          }
+
+          try {
+            if (idxs.length === 1) {
+              return await fallbackIndividually(idxs);
+            }
+
+            let data = null;
+            let batchThrew = false;
+            try {
+              data = await apiPost({
+                action: "fotos_lote",
+                dia: dia,
+                idxs: idxs,
+              });
+            } catch (err) {
+              batchThrew = true;
+            }
+
+            if (batchThrew || !data || !data.ok) {
+              if (
+                !batchThrew &&
+                data &&
+                (data.error === "unauthorized" || data.error === "forbidden")
+              ) {
+                for (let i = 0; i < idxs.length; i++) {
+                  finishItem(idxs[i], { ok: false, error: data.error });
+                }
+                return { fatal: data.error };
+              }
+              return await fallbackIndividually(idxs);
+            }
+
+            const v = String(data.fotos_version || version);
+            syncMemVersion(dia, total, v);
+
+            const byIdx = {};
+            if (Array.isArray(data.fotos)) {
+              for (let i = 0; i < data.fotos.length; i++) {
+                const it = data.fotos[i];
+                if (it && it.idx !== undefined && it.idx !== null) {
+                  byIdx[Number(it.idx)] = it;
+                }
+              }
+            }
+
+            const okForIdb = [];
+            const okResults = [];
+            const fallbackIdxs = [];
+
+            for (let i = 0; i < idxs.length; i++) {
+              const idx = idxs[i];
+              const it = byIdx[idx];
+              if (it && it.ok && isValidImageDataUrl(it.dataUrl)) {
+                state.photoCacheMem[dia + ":" + idx] = it.dataUrl;
+                okForIdb.push({ idx: idx, dataUrl: it.dataUrl });
+                okResults.push({ idx: idx, dataUrl: it.dataUrl });
+              } else if (it && it.error === "not_found") {
+                finishItem(idx, { ok: false, error: "not_found" });
+              } else {
+                fallbackIdxs.push(idx);
+              }
+            }
+
+            if (okForIdb.length) {
+              await idbPutPhotosBatch(dia, v, okForIdb);
+              for (let i = 0; i < okResults.length; i++) {
+                finishItem(okResults[i].idx, {
+                  ok: true,
+                  dataUrl: okResults[i].dataUrl,
+                });
+              }
+            }
+
+            if (fallbackIdxs.length) {
+              return await fallbackIndividually(fallbackIdxs);
+            }
+
+            return { fatal: null };
+          } finally {
+            for (let i = 0; i < idxs.length; i++) {
+              if (!settled.has(idxs[i])) {
+                finishItem(idxs[i], { ok: false, error: "photo_error" });
+              }
+            }
+          }
+        }
+
+        async function fetchPhotosBatched(entries, opts) {
+          const options = opts || {};
+          const shouldContinue =
+            typeof options.shouldContinue === "function"
+              ? options.shouldContinue
+              : () => true;
+          const onResult =
+            typeof options.onResult === "function" ? options.onResult : null;
+
+          if (!entries || !entries.length) return { fatal: null };
+
+          const seenKeys = new Set();
+          const syncedDays = new Set();
+          const prunedDays = new Set();
+          const dayOrder = [];
+          const missingByDia = {};
+          const pistaByDia = {};
+          const waitPromises = [];
+          let fatalError = null;
+
+          function notify(p, idx, res) {
+            if (res && res.error === "unauthorized") {
+              fatalError = "unauthorized";
+            }
+            if (onResult) {
+              try {
+                onResult(p, idx, res);
+              } catch (e) {}
+            }
+          }
+
+          for (let i = 0; i < entries.length; i++) {
+            if (!shouldContinue() || fatalError === "unauthorized") {
+              if (waitPromises.length) await Promise.all(waitPromises);
+              return { fatal: fatalError };
+            }
+
+            const entry = entries[i];
+            const p = entry && entry.pista;
+            if (!p || !p.encontrada) continue;
+            const dia = String(p.dia);
+            const idx = Number(entry.idx);
+            const memKey = dia + ":" + idx;
+            if (seenKeys.has(memKey)) continue;
+            seenKeys.add(memKey);
+
+            const total = Number(p.num_fotos || 0);
+            const version = String(p.fotos_version || "");
+            if (!syncedDays.has(dia)) {
+              syncedDays.add(dia);
+              syncMemVersion(dia, total, version);
+            }
+            if (!prunedDays.has(dia)) {
+              prunedDays.add(dia);
+              await idbPruneDay(dia, total, version);
+              if (!shouldContinue() || fatalError === "unauthorized") {
+                if (waitPromises.length) await Promise.all(waitPromises);
+                return { fatal: fatalError };
+              }
+            }
+
+            if (state.photoCacheMem[memKey]) {
+              notify(p, idx, { ok: true, dataUrl: state.photoCacheMem[memKey] });
+              continue;
+            }
+
+            const cached = await idbGetPhoto(dia, idx, version);
+            if (!shouldContinue() || fatalError === "unauthorized") {
+              if (waitPromises.length) await Promise.all(waitPromises);
+              return { fatal: fatalError };
+            }
+            if (cached) {
+              state.photoCacheMem[memKey] = cached;
+              notify(p, idx, { ok: true, dataUrl: cached });
+              continue;
+            }
+
+            const flightKey = memKey + "@" + version;
+            if (state.photoInflight[flightKey]) {
+              waitPromises.push(
+                state.photoInflight[flightKey].then((res) => {
+                  if (res && res.ok && res.dataUrl) {
+                    notify(p, idx, res);
+                  } else if (
+                    shouldContinue() ||
+                    (res && res.error === "unauthorized")
+                  ) {
+                    notify(p, idx, res);
+                  }
+                })
+              );
+              continue;
+            }
+
+            if (!missingByDia[dia]) {
+              missingByDia[dia] = [];
+              pistaByDia[dia] = p;
+              dayOrder.push(dia);
+            }
+            missingByDia[dia].push(idx);
+          }
+
+          const chunks = [];
+          for (let d = 0; d < dayOrder.length; d++) {
+            const dia = dayOrder[d];
+            const idxs = missingByDia[dia];
+            for (let j = 0; j < idxs.length; j += PHOTO_BATCH_SIZE) {
+              chunks.push({
+                pista: pistaByDia[dia],
+                idxs: idxs.slice(j, j + PHOTO_BATCH_SIZE),
+              });
+            }
+          }
+
+          if (chunks.length) {
+            let cursor = 0;
+            const workerCount = Math.min(
+              PHOTO_MAX_CONCURRENT_BATCHES,
+              chunks.length
+            );
+
+            async function worker() {
+              while (
+                fatalError !== "unauthorized" &&
+                shouldContinue() &&
+                cursor < chunks.length
+              ) {
+                const chunk = chunks[cursor++];
+                const p = chunk.pista;
+                const dia = String(p.dia);
+                const version = String(p.fotos_version || "");
+                const toRequest = [];
+                const deferredMap = {};
+
+                for (let k = 0; k < chunk.idxs.length; k++) {
+                  const idx = chunk.idxs[k];
+                  const memKey = dia + ":" + idx;
+                  const flightKey = memKey + "@" + version;
+
+                  if (state.photoCacheMem[memKey]) {
+                    notify(p, idx, {
+                      ok: true,
+                      dataUrl: state.photoCacheMem[memKey],
+                    });
+                  } else if (state.photoInflight[flightKey]) {
+                    waitPromises.push(
+                      state.photoInflight[flightKey].then((res) => {
+                        if (res && res.ok && res.dataUrl) {
+                          notify(p, idx, res);
+                        } else if (
+                          shouldContinue() ||
+                          (res && res.error === "unauthorized")
+                        ) {
+                          notify(p, idx, res);
+                        }
+                      })
+                    );
+                  } else {
+                    let resolveFn;
+                    const promise = new Promise((resolve) => {
+                      resolveFn = resolve;
+                    });
+                    state.photoInflight[flightKey] = promise;
+                    deferredMap[idx] = resolveFn;
+                    toRequest.push(idx);
+                  }
+                }
+
+                if (toRequest.length) {
+                  const outcome = await fetchPhotosBatchChunk(
+                    p,
+                    toRequest,
+                    deferredMap,
+                    version,
+                    notify
+                  );
+                  if (outcome && outcome.fatal === "unauthorized") {
+                    fatalError = "unauthorized";
+                  }
+                }
+              }
+            }
+
+            const workers = [];
+            for (let w = 0; w < workerCount; w++) {
+              workers.push(worker());
+            }
+            await Promise.all(workers);
+          }
+
+          if (waitPromises.length) {
+            await Promise.all(waitPromises);
+          }
+
+          return { fatal: fatalError };
         }
 
         /* ---------- Utilidades UI ---------- */
@@ -3120,6 +3519,12 @@
           if (tile) tile.classList.add("has-img");
         }
 
+        function getPhotoErrorText(err) {
+          if (err === "network") return "Sin conexión · Toca";
+          if (err === "forbidden") return "No disponible";
+          return "Reintentar";
+        }
+
         function renderSlotError(slot, msg) {
           slot.dataset.error = "1";
           slot.innerHTML =
@@ -3137,12 +3542,9 @@
             renderSlotImg(slot, res.dataUrl, idx);
             syncLoadedPhotoInDom(String(p.dia), idx, res.dataUrl);
           } else if (res.error === "unauthorized") {
-            forceLogout("La contraseña cambió o no es válida.");
+            handleUnauthorizedOnce();
           } else {
-            renderSlotError(
-              slot,
-              res.error === "network" ? "Sin conexión · Toca" : "Reintentar"
-            );
+            renderSlotError(slot, getPhotoErrorText(res.error));
           }
         }
 
@@ -3550,19 +3952,34 @@
           const unlocked = (list || []).filter(
             (p) => p.encontrada && Number(p.num_fotos) > 0
           );
+          if (!unlocked.length) return;
 
-          for (let i = 0; i < unlocked.length; i++) {
-            if (runId !== state.thumbLoadingRun) return;
-            const p = unlocked[i];
-            const res = await fetchPhotoOnce(p, 0);
-            if (runId !== state.thumbLoadingRun) return;
-            if (res.ok && res.dataUrl) {
-              syncLoadedPhotoInDom(String(p.dia), 0, res.dataUrl);
-            } else if (res.error === "unauthorized") {
-              forceLogout("La contraseña cambió o no es válida.");
-              return;
+          let cursor = 0;
+          let halted = false;
+          const workerCount = Math.min(
+            PHOTO_MAX_CONCURRENT_BATCHES,
+            unlocked.length
+          );
+
+          async function worker() {
+            while (!halted && runId === state.thumbLoadingRun && cursor < unlocked.length) {
+              const p = unlocked[cursor++];
+              const res = await fetchPhotoOnce(p, 0);
+              if (res.ok && res.dataUrl) {
+                syncLoadedPhotoInDom(String(p.dia), 0, res.dataUrl);
+              } else if (res.error === "unauthorized") {
+                halted = true;
+                handleUnauthorizedOnce();
+                return;
+              }
             }
           }
+
+          const workers = [];
+          for (let w = 0; w < workerCount; w++) {
+            workers.push(worker());
+          }
+          await Promise.all(workers);
         }
 
         /* ---------- Vista Álbum completo y Favoritas ---------- */
@@ -3775,52 +4192,43 @@
           );
           if (!slots.length) return;
 
-          const pruned = new Set();
+          const entries = [];
           for (let i = 0; i < slots.length; i++) {
-            if (runId !== state.albumLoadingRun) return;
             const slot = slots[i];
-            if (!document.body.contains(slot)) continue;
-
             const dia = slot.getAttribute("data-dia");
             const idx = Number(slot.getAttribute("data-idx"));
             const p = (state.pistas || []).find(
               (item) => String(item.dia) === String(dia)
             );
             if (!p || !p.encontrada) continue;
-
-            if (!pruned.has(String(dia))) {
-              pruned.add(String(dia));
-              await idbPruneDay(
-                String(dia),
-                Number(p.num_fotos || 0),
-                String(p.fotos_version || "")
-              );
-              if (runId !== state.albumLoadingRun) return;
-            }
-
-            if (state.photoCacheMem[dia + ":" + idx]) {
-              if (!slot.querySelector("img")) {
-                renderSlotImg(slot, state.photoCacheMem[dia + ":" + idx], idx);
-              }
-              continue;
-            }
-
-            const res = await fetchPhotoOnce(p, idx);
-            if (runId !== state.albumLoadingRun) return;
-            if (!document.body.contains(slot)) continue;
-
-            if (res.ok && res.dataUrl) {
-              syncLoadedPhotoInDom(String(p.dia), idx, res.dataUrl);
-            } else if (res.error === "unauthorized") {
-              forceLogout("La contraseña cambió o no es válida.");
-              return;
-            } else {
-              renderSlotError(
-                slot,
-                res.error === "network" ? "Sin conexión · Toca" : "Reintentar"
-              );
-            }
+            entries.push({ pista: p, idx: idx });
           }
+
+          await fetchPhotosBatched(entries, {
+            shouldContinue: () => runId === state.albumLoadingRun,
+            onResult: (p, idx, res) => {
+              const dia = String(p.dia);
+              if (res.ok && res.dataUrl) {
+                syncLoadedPhotoInDom(dia, idx, res.dataUrl);
+                return;
+              }
+              if (res.error === "unauthorized") {
+                handleUnauthorizedOnce();
+                return;
+              }
+              if (runId !== state.albumLoadingRun) return;
+              const slot = el.albumContent.querySelector(
+                '.photo-slot[data-dia="' +
+                  CSS.escape(dia) +
+                  '"][data-idx="' +
+                  CSS.escape(String(idx)) +
+                  '"]'
+              );
+              if (slot && document.body.contains(slot) && !slot.querySelector("img")) {
+                renderSlotError(slot, getPhotoErrorText(res.error));
+              }
+            },
+          });
         }
 
         /* ---------- Bottom sheet animado + arrastre para cerrar ---------- */
@@ -4343,18 +4751,14 @@
           }
         }
 
-        /* ---------- Carga secuencial de fotos dentro de la hoja ---------- */
+        /* ---------- Carga por lotes (3x5) de fotos dentro de la hoja ---------- */
         async function loadPhotosForDay(p) {
           const runId = ++state.sheetLoadingRun;
           const dia = String(p.dia);
           const total = Number(p.num_fotos || 0);
-          const version = String(p.fotos_version || "");
-          syncMemVersion(dia, total, version);
-          await idbPruneDay(dia, total, version);
-          if (runId !== state.sheetLoadingRun) return;
+          const entries = [];
 
           for (let idx = 0; idx < total; idx++) {
-            if (runId !== state.sheetLoadingRun) return;
             const slot = el.sheetBody.querySelector(
               '.photo-slot[data-dia="' +
                 CSS.escape(dia) +
@@ -4362,33 +4766,36 @@
                 idx +
                 '"]'
             );
-            if (!slot) continue;
-
-            if (state.photoCacheMem[dia + ":" + idx]) {
-              if (!slot.querySelector("img")) {
-                renderSlotImg(slot, state.photoCacheMem[dia + ":" + idx], idx);
-              }
-              if (idx === 0)
-                setTrailThumb(dia, state.photoCacheMem[dia + ":" + idx]);
-              continue;
-            }
-
-            const res = await fetchPhotoOnce(p, idx);
-            if (runId !== state.sheetLoadingRun) return;
-            if (!document.body.contains(slot)) return;
-
-            if (res.ok && res.dataUrl) {
-              syncLoadedPhotoInDom(dia, idx, res.dataUrl);
-            } else if (res.error === "unauthorized") {
-              forceLogout("La contraseña cambió o no es válida.");
-              return;
-            } else {
-              renderSlotError(
-                slot,
-                res.error === "network" ? "Sin conexión · Toca" : "Reintentar"
-              );
+            if (slot) {
+              entries.push({ pista: p, idx: idx });
             }
           }
+
+          await fetchPhotosBatched(entries, {
+            shouldContinue: () => runId === state.sheetLoadingRun,
+            onResult: (targetP, idx, res) => {
+              const targetDia = String(targetP.dia);
+              if (res.ok && res.dataUrl) {
+                syncLoadedPhotoInDom(targetDia, idx, res.dataUrl);
+                return;
+              }
+              if (res.error === "unauthorized") {
+                handleUnauthorizedOnce();
+                return;
+              }
+              if (runId !== state.sheetLoadingRun) return;
+              const slot = el.sheetBody.querySelector(
+                '.photo-slot[data-dia="' +
+                  CSS.escape(targetDia) +
+                  '"][data-idx="' +
+                  CSS.escape(String(idx)) +
+                  '"]'
+              );
+              if (slot && document.body.contains(slot) && !slot.querySelector("img")) {
+                renderSlotError(slot, getPhotoErrorText(res.error));
+              }
+            },
+          });
         }
 
         /* ---------- Visor mejorado (swipe, favorita, Slideshow, al azar) ---------- */
@@ -4474,7 +4881,7 @@
             if (res && res.ok && res.dataUrl) {
               syncLoadedPhotoInDom(nextItem.dia, nextItem.idx, res.dataUrl);
             } else if (res && res.error === "unauthorized") {
-              forceLogout("La contraseña cambió o no es válida.");
+              handleUnauthorizedOnce();
             }
           });
         }
@@ -4565,7 +4972,7 @@
             preloadNextLightboxItem();
             if (lb.playing) startSlideshowCountdown();
           } else if (res.error === "unauthorized") {
-            forceLogout("La contraseña cambió o no es válida.");
+            handleUnauthorizedOnce();
           } else {
             lb.hasError = true;
             setLightboxLoader(
@@ -4900,6 +5307,11 @@
         });
 
         /* ---------- Carga principal y sesión ---------- */
+        function handleUnauthorizedOnce() {
+          if (!state.token && el.appView.classList.contains("hidden")) return;
+          forceLogout("La contraseña cambió o no es válida.");
+        }
+
         function forceLogout(msg) {
           state.thumbLoadingRun++;
           state.sheetLoadingRun++;
