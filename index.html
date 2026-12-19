@@ -2410,10 +2410,10 @@
         const PHOTO_MAX_CONCURRENT_BATCHES = 3;
 
         const DEFAULT_PROFILES = [
-          { id: "paco", nombre: "Paco", color: "#5e7a6f", orden: 1 },
-          { id: "angeles", nombre: "Ángeles", color: "#b86b52", orden: 2 },
-          { id: "curro", nombre: "Curro", color: "#4d6b8a", orden: 3 },
-          { id: "alejandra", nombre: "Alejandra", color: "#b8904a", orden: 4 },
+          { id: "paco", nombre: "Paco", color: "#C06B4E", orden: 1 },
+          { id: "angeles", nombre: "Ángeles", color: "#3A6B4F", orden: 2 },
+          { id: "curro", nombre: "Curro", color: "#5C768D", orden: 3 },
+          { id: "alejandra", nombre: "Alejandra", color: "#B0843B", orden: 4 },
         ];
 
         const HEART_SVG =
@@ -2500,7 +2500,7 @@
           avatarCacheMem: {}, // profileId -> dataUrl
           avatarVersionMem: {}, // profileId -> avatar_version
           favsByProfile: loadFavoritesByProfile(), // { paco: ["id1", ...], ... }
-          favQueue: loadFavQueue(), // [{ perfil, foto_id, fav, ts }]
+          favQueue: loadFavQueue(), // [{ perfil, foto_id, active, ts }]
           flushingFavQueue: false,
           activeTab: "trail",
           albumFilter: "all", // "all" | "favs" | "common" | "dia:<id>"
@@ -2637,7 +2637,9 @@
               nombre: String(p.nombre || p.id).trim(),
               color: String(p.color || "#9a7b66").trim(),
               orden: Number(p.orden !== undefined ? p.orden : i + 1),
-              has_avatar: Boolean(p.has_avatar),
+              tiene_avatar: Boolean(
+                p.tiene_avatar !== undefined ? p.tiene_avatar : p.has_avatar
+              ),
               avatar_version: String(p.avatar_version || ""),
             }))
             .sort((a, b) => a.orden - b.orden);
@@ -2806,7 +2808,12 @@
             .join("");
         }
 
-        function enqueueFavChange(perfil, fotoId, fav) {
+        function getQueueOpActive(op) {
+          if (!op) return false;
+          return op.active !== undefined ? Boolean(op.active) : Boolean(op.fav);
+        }
+
+        function enqueueFavChange(perfil, fotoId, active) {
           if (!perfil || !fotoId) return;
           const pStr = String(perfil);
           const fStr = String(fotoId);
@@ -2817,7 +2824,7 @@
           state.favQueue.push({
             perfil: pStr,
             foto_id: fStr,
-            fav: Boolean(fav),
+            active: Boolean(active),
             ts: Date.now(),
           });
           saveFavQueue();
@@ -2836,13 +2843,23 @@
                   action: "fav_set",
                   perfil: op.perfil,
                   foto_id: op.foto_id,
-                  fav: Boolean(op.fav),
+                  active: getQueueOpActive(op),
                 });
                 if (!res || !res.ok) {
                   if (res && res.error === "unauthorized") {
                     handleUnauthorizedOnce();
                     return;
                   }
+                  if (
+                    res &&
+                    (res.error === "forbidden" || res.error === "bad_params")
+                  ) {
+                    console.warn("fav_set descartado:", res.error);
+                    state.favQueue.shift();
+                    saveFavQueue();
+                    continue;
+                  }
+                  console.warn("fav_set error:", res && res.error);
                   break;
                 }
                 state.favQueue.shift();
@@ -2869,7 +2886,7 @@
           state.favQueue.forEach((op) => {
             if (!op || !op.perfil || !op.foto_id) return;
             const s = new Set(next[op.perfil] || []);
-            if (op.fav) s.add(String(op.foto_id));
+            if (getQueueOpActive(op)) s.add(String(op.foto_id));
             else s.delete(String(op.foto_id));
             next[op.perfil] = Array.from(s);
           });
@@ -2877,31 +2894,20 @@
           saveFavoritesToStorage();
         }
 
-        async function syncProfilesAndFavs() {
+        async function loadFavsFromServer() {
           if (!state.token) return;
           try {
-            const profRes = await apiPost({ action: "perfiles" });
-            if (profRes && profRes.ok && Array.isArray(profRes.perfiles)) {
-              state.profiles = normalizeProfiles(profRes.perfiles);
-            } else if (profRes && profRes.error === "unauthorized") {
-              handleUnauthorizedOnce();
-              return;
-            }
-          } catch (e) {}
-
-          // Vaciar primero cola local antes de leer estado del servidor
-          await flushFavQueue();
-
-          try {
             const favRes = await apiPost({ action: "fav_listar" });
-            if (favRes && favRes.ok && favRes.favs) {
-              mergeServerFavs(favRes.favs);
+            if (favRes && favRes.ok && favRes.favoritos) {
+              mergeServerFavs(favRes.favoritos);
             } else if (favRes && favRes.error === "unauthorized") {
               handleUnauthorizedOnce();
               return;
             }
           } catch (e) {}
+        }
 
+        function refreshProfilesAndFavsUI() {
           renderHeaderProfileBtn();
           if (state.selectingProfile) {
             renderProfilePicker();
@@ -2910,6 +2916,14 @@
           if (state.activeTab === "album") {
             updateFavChipCounts();
           }
+        }
+
+        async function syncProfilesAndFavs() {
+          if (!state.token) return;
+          // Vaciar primero cola local antes de leer estado del servidor
+          await flushFavQueue();
+          await loadFavsFromServer();
+          refreshProfilesAndFavsUI();
           loadAllAvatars();
         }
 
@@ -3539,54 +3553,88 @@
           });
         }
 
-        async function loadAllAvatars() {
-          if (!state.token || !state.profiles.length) return;
-          const toFetch = [];
+        let avatarLoadPromise = null;
 
-          for (let i = 0; i < state.profiles.length; i++) {
-            const p = state.profiles[i];
-            const v = String(p.avatar_version || "");
-            if (state.avatarCacheMem[p.id] && state.avatarVersionMem[p.id] === v) {
-              continue;
-            }
-            if (p.has_avatar) {
-              const cached = await idbGetAvatar(p.id, v);
-              if (cached) {
-                state.avatarCacheMem[p.id] = cached;
-                state.avatarVersionMem[p.id] = v;
-                continue;
-              }
-              toFetch.push(p.id);
-            }
-          }
-
-          if (toFetch.length) {
+        function loadAllAvatars() {
+          if (!state.token || !state.profiles.length) return Promise.resolve();
+          if (avatarLoadPromise) return avatarLoadPromise;
+          avatarLoadPromise = (async () => {
             try {
-              const res = await apiPost({ action: "avatares" });
-              if (res && res.ok && res.avatares) {
-                const map = res.avatares;
-                for (let i = 0; i < state.profiles.length; i++) {
-                  const p = state.profiles[i];
-                  const dataUrl = map[p.id];
-                  if (isValidImageDataUrl(dataUrl)) {
-                    const v = String(p.avatar_version || "");
-                    state.avatarCacheMem[p.id] = dataUrl;
-                    state.avatarVersionMem[p.id] = v;
-                    await idbPutAvatar(p.id, v, dataUrl);
-                  }
-                }
-              } else if (res && res.error === "unauthorized") {
-                handleUnauthorizedOnce();
-                return;
-              }
-            } catch (e) {}
-          }
+              const toFetch = [];
 
-          renderHeaderProfileBtn();
-          if (state.selectingProfile) {
-            renderProfilePicker();
-          }
-          refreshAllFavUIInDom();
+              for (let i = 0; i < state.profiles.length; i++) {
+                const p = state.profiles[i];
+                const v = String(p.avatar_version || "");
+                if (!p.tiene_avatar) {
+                  delete state.avatarCacheMem[p.id];
+                  delete state.avatarVersionMem[p.id];
+                  continue;
+                }
+                if (
+                  state.avatarCacheMem[p.id] &&
+                  state.avatarVersionMem[p.id] === v
+                ) {
+                  continue;
+                }
+                const cached = await idbGetAvatar(p.id, v);
+                if (cached) {
+                  state.avatarCacheMem[p.id] = cached;
+                  state.avatarVersionMem[p.id] = v;
+                  continue;
+                }
+                toFetch.push(p.id);
+              }
+
+              if (toFetch.length) {
+                const res = await apiPost({
+                  action: "avatares",
+                  perfiles: toFetch,
+                });
+                if (
+                  res &&
+                  res.ok &&
+                  res.avatares &&
+                  typeof res.avatares === "object"
+                ) {
+                  const map = res.avatares;
+                  for (let i = 0; i < state.profiles.length; i++) {
+                    const p = state.profiles[i];
+                    const entry = map[p.id];
+                    const dataUrl =
+                      typeof entry === "string"
+                        ? entry
+                        : entry && entry.ok && typeof entry.dataUrl === "string"
+                          ? entry.dataUrl
+                          : "";
+                    if (isValidImageDataUrl(dataUrl)) {
+                      const v = String(
+                        (entry && entry.avatar_version) ||
+                          p.avatar_version ||
+                          ""
+                      );
+                      state.avatarCacheMem[p.id] = dataUrl;
+                      state.avatarVersionMem[p.id] = v;
+                      await idbPutAvatar(p.id, v, dataUrl);
+                    }
+                  }
+                } else if (res && res.error === "unauthorized") {
+                  handleUnauthorizedOnce();
+                  return;
+                }
+              }
+
+              renderHeaderProfileBtn();
+              if (state.selectingProfile) {
+                renderProfilePicker();
+              }
+              refreshAllFavUIInDom();
+            } catch (e) {
+              console.warn("loadAllAvatars:", e);
+            } finally {
+              avatarLoadPromise = null;
+            }
+          })();
+          return avatarLoadPromise;
         }
 
         async function idbGetPhoto(dia, idx, expectedVersion) {
@@ -6172,6 +6220,8 @@
           closeLightbox();
           state.token = "";
           state.pistas = [];
+          state.avatarCacheMem = {};
+          state.avatarVersionMem = {};
           state.photoCacheMem = {};
           state.photoVersionMem = {};
           state.photoInflight = {};
@@ -6202,11 +6252,19 @@
               );
               return false;
             }
+            if (Array.isArray(data.perfiles)) {
+              state.profiles = normalizeProfiles(data.perfiles);
+            }
+            if (data.favoritos && typeof data.favoritos === "object") {
+              mergeServerFavs(data.favoritos);
+            }
             state.pistas = sortPistasNewestFirst(data.pistas || []);
             showApp();
-            renderTrail();
-            if (state.activeTab === "album") {
-              renderAlbum();
+            if (getActiveProfile()) {
+              renderTrail();
+              if (state.activeTab === "album") {
+                renderAlbum();
+              }
             }
             if (scrollTopOnLoad) {
               window.scrollTo({ top: 0, behavior: "auto" });
@@ -6218,7 +6276,15 @@
               if (current) renderSheetContent(current, false);
               else closeSheet(false);
             }
-            syncProfilesAndFavs();
+            refreshProfilesAndFavsUI();
+            if (state.favQueue.length > 0) {
+              flushFavQueue().then(() => {
+                if (state.token) {
+                  loadFavsFromServer().then(refreshProfilesAndFavsUI);
+                }
+              });
+            }
+            loadAllAvatars();
             return true;
           } catch (err) {
             showError(
@@ -6254,6 +6320,12 @@
             }
             localStorage.setItem(TOKEN_KEY, val);
             el.tokenInput.value = "";
+            if (Array.isArray(data.perfiles)) {
+              state.profiles = normalizeProfiles(data.perfiles);
+            }
+            if (data.favoritos && typeof data.favoritos === "object") {
+              mergeServerFavs(data.favoritos);
+            }
             state.pistas = sortPistasNewestFirst(data.pistas || []);
             showApp();
             if (getActiveProfile()) {
@@ -6262,7 +6334,15 @@
                 renderAlbum();
               }
             }
-            syncProfilesAndFavs();
+            refreshProfilesAndFavsUI();
+            if (state.favQueue.length > 0) {
+              flushFavQueue().then(() => {
+                if (state.token) {
+                  loadFavsFromServer().then(refreshProfilesAndFavsUI);
+                }
+              });
+            }
+            loadAllAvatars();
             window.scrollTo({ top: 0, behavior: "auto" });
           } catch (err) {
             state.token = "";
