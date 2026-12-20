@@ -880,27 +880,39 @@
       .gallery .photo-tile,
       .album-grid.detail-grid .photo-tile {
         border-radius: 12px;
-        aspect-ratio: 4 / 3;
+        aspect-ratio: 4 / 3; /* Opcional: cambia a 1 / 1 para reducir el recorte en fotos verticales */
       }
 
       .photo-slot {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
         width: 100%;
         height: 100%;
+        margin: 0;
+        padding: 0;
         border: 0;
         background: transparent;
         display: flex;
         align-items: center;
         justify-content: center;
         cursor: pointer;
-        padding: 0;
+        overflow: hidden;
+        -webkit-appearance: none;
+        appearance: none;
         color: inherit;
         font-family: inherit;
       }
 
       .photo-slot img {
+        position: absolute;
+        inset: 0;
         width: 100%;
         height: 100%;
+        max-width: none;
+        max-height: none;
         object-fit: cover;
+        object-position: center center;
         display: block;
       }
 
@@ -2920,11 +2932,12 @@
 
         async function syncProfilesAndFavs() {
           if (!state.token) return;
+          // Priorizar avatares sin esperar detrás de flushFavQueue / fav_listar
+          loadAllAvatars();
           // Vaciar primero cola local antes de leer estado del servidor
           await flushFavQueue();
           await loadFavsFromServer();
           refreshProfilesAndFavsUI();
-          loadAllAvatars();
         }
 
         function getUnlockedWithPhotos() {
@@ -3554,20 +3567,120 @@
         }
 
         let avatarLoadPromise = null;
+        let pendingLoginAvatarsPromise = null;
+
+        async function idbDeleteAvatar(profileId) {
+          const db = await openPhotoDB();
+          if (!db) return;
+          return new Promise((resolve) => {
+            try {
+              const tx = db.transaction(STORE_NAME, "readwrite");
+              tx.objectStore(STORE_NAME).delete("avatar:" + profileId);
+              tx.oncomplete = () => resolve();
+              tx.onerror = () => resolve();
+            } catch (e) {
+              resolve();
+            }
+          });
+        }
+
+        async function preloadAvatarsFromIdb() {
+          if (!state.token) return;
+          const tokenAtStart = state.token;
+          const db = await openPhotoDB();
+          if (!db || state.token !== tokenAtStart) return;
+          await new Promise((resolve) => {
+            try {
+              const tx = db.transaction(STORE_NAME, "readonly");
+              const req = tx.objectStore(STORE_NAME).openCursor();
+              req.onsuccess = () => {
+                const cursor = req.result;
+                if (!cursor) return;
+                const val = cursor.value;
+                const key = val && typeof val.key === "string" ? val.key : "";
+                if (
+                  state.token === tokenAtStart &&
+                  key.indexOf("avatar:") === 0 &&
+                  val.dataUrl &&
+                  isValidImageDataUrl(val.dataUrl)
+                ) {
+                  const pid = key.slice(7);
+                  if (!state.avatarCacheMem[pid]) {
+                    state.avatarCacheMem[pid] = val.dataUrl;
+                    state.avatarVersionMem[pid] = String(val.version || "");
+                  }
+                }
+                cursor.continue();
+              };
+              tx.oncomplete = () => resolve();
+              tx.onerror = () => resolve();
+            } catch (e) {
+              resolve();
+            }
+          });
+          if (state.token !== tokenAtStart) return;
+          refreshProfilesAndFavsUI();
+        }
+
+        async function applyAvataresResponse(res, tokenAtStart) {
+          if (state.token !== tokenAtStart) return false;
+          if (!res) return false;
+          if (!res.ok) {
+            if (res.error === "unauthorized") {
+              handleUnauthorizedOnce();
+            }
+            return false;
+          }
+          if (!res.avatares || typeof res.avatares !== "object") return false;
+
+          const map = res.avatares;
+          for (let i = 0; i < state.profiles.length; i++) {
+            const p = state.profiles[i];
+            const entry = map[p.id];
+            const dataUrl =
+              typeof entry === "string"
+                ? entry
+                : entry && entry.ok && typeof entry.dataUrl === "string"
+                  ? entry.dataUrl
+                  : "";
+            if (isValidImageDataUrl(dataUrl)) {
+              const v = String(
+                (entry && entry.avatar_version) || p.avatar_version || ""
+              );
+              if (state.token !== tokenAtStart) return false;
+              state.avatarCacheMem[p.id] = dataUrl;
+              state.avatarVersionMem[p.id] = v;
+              await idbPutAvatar(p.id, v, dataUrl);
+            }
+          }
+          if (state.token === tokenAtStart) {
+            refreshProfilesAndFavsUI();
+          }
+          return true;
+        }
 
         function loadAllAvatars() {
           if (!state.token || !state.profiles.length) return Promise.resolve();
           if (avatarLoadPromise) return avatarLoadPromise;
+          const tokenAtStart = state.token;
+
           avatarLoadPromise = (async () => {
             try {
-              const toFetch = [];
+              if (pendingLoginAvatarsPromise) {
+                const loginRes = await pendingLoginAvatarsPromise;
+                pendingLoginAvatarsPromise = null;
+                if (state.token !== tokenAtStart) return;
+                await applyAvataresResponse(loginRes, tokenAtStart);
+              }
 
+              const toFetch = [];
               for (let i = 0; i < state.profiles.length; i++) {
                 const p = state.profiles[i];
                 const v = String(p.avatar_version || "");
                 if (!p.tiene_avatar) {
                   delete state.avatarCacheMem[p.id];
                   delete state.avatarVersionMem[p.id];
+                  await idbDeleteAvatar(p.id);
                   continue;
                 }
                 if (
@@ -3577,6 +3690,7 @@
                   continue;
                 }
                 const cached = await idbGetAvatar(p.id, v);
+                if (state.token !== tokenAtStart) return;
                 if (cached) {
                   state.avatarCacheMem[p.id] = cached;
                   state.avatarVersionMem[p.id] = v;
@@ -3585,49 +3699,16 @@
                 toFetch.push(p.id);
               }
 
-              if (toFetch.length) {
+              if (toFetch.length && state.token === tokenAtStart) {
                 const res = await apiPost({
                   action: "avatares",
                   perfiles: toFetch,
                 });
-                if (
-                  res &&
-                  res.ok &&
-                  res.avatares &&
-                  typeof res.avatares === "object"
-                ) {
-                  const map = res.avatares;
-                  for (let i = 0; i < state.profiles.length; i++) {
-                    const p = state.profiles[i];
-                    const entry = map[p.id];
-                    const dataUrl =
-                      typeof entry === "string"
-                        ? entry
-                        : entry && entry.ok && typeof entry.dataUrl === "string"
-                          ? entry.dataUrl
-                          : "";
-                    if (isValidImageDataUrl(dataUrl)) {
-                      const v = String(
-                        (entry && entry.avatar_version) ||
-                          p.avatar_version ||
-                          ""
-                      );
-                      state.avatarCacheMem[p.id] = dataUrl;
-                      state.avatarVersionMem[p.id] = v;
-                      await idbPutAvatar(p.id, v, dataUrl);
-                    }
-                  }
-                } else if (res && res.error === "unauthorized") {
-                  handleUnauthorizedOnce();
-                  return;
-                }
+                if (state.token !== tokenAtStart) return;
+                await applyAvataresResponse(res, tokenAtStart);
+              } else if (state.token === tokenAtStart) {
+                refreshProfilesAndFavsUI();
               }
-
-              renderHeaderProfileBtn();
-              if (state.selectingProfile) {
-                renderProfilePicker();
-              }
-              refreshAllFavUIInDom();
             } catch (e) {
               console.warn("loadAllAvatars:", e);
             } finally {
@@ -6308,10 +6389,18 @@
           showError(el.loginError, "");
 
           state.token = val;
+          // Ambos endpoints validan body.token primero en Codigo.gs (sin fugas si falla la clave)
+          const listarPromise = apiPost({ action: "listar" });
+          const avataresPromise = apiPost({ action: "avatares" }).catch(
+            () => null
+          );
+          pendingLoginAvatarsPromise = avataresPromise;
+
           try {
-            const data = await apiPost({ action: "listar" });
+            const data = await listarPromise;
             if (!data.ok) {
               state.token = "";
+              pendingLoginAvatarsPromise = null;
               showError(
                 el.loginError,
                 data.message || "Contraseña incorrecta."
@@ -6328,6 +6417,8 @@
             }
             state.pistas = sortPistasNewestFirst(data.pistas || []);
             showApp();
+            // Priorizar avatares antes de cargar miniaturas/fotos del álbum
+            loadAllAvatars();
             if (getActiveProfile()) {
               renderTrail();
               if (state.activeTab === "album") {
@@ -6337,15 +6428,15 @@
             refreshProfilesAndFavsUI();
             if (state.favQueue.length > 0) {
               flushFavQueue().then(() => {
-                if (state.token) {
+                if (state.token === val) {
                   loadFavsFromServer().then(refreshProfilesAndFavsUI);
                 }
               });
             }
-            loadAllAvatars();
             window.scrollTo({ top: 0, behavior: "auto" });
           } catch (err) {
             state.token = "";
+            pendingLoginAvatarsPromise = null;
             showError(
               el.loginError,
               "No se pudo conectar. Revisa tu conexión e inténtalo de nuevo."
@@ -6364,6 +6455,7 @@
         /* ---------- Arranque ---------- */
         if (state.token) {
           showApp();
+          preloadAvatarsFromIdb();
           loadPistas(true);
         } else {
           showLogin("");
